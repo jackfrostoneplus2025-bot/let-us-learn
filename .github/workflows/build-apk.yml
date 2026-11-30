@@ -1,0 +1,164 @@
+name: Build LET US LEARN APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout existing app files
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Ensure Pillow is installed
+        run: python3 -c "import PIL" 2>/dev/null || pip install -q pillow
+
+      - name: Generate Native Android Wrapper Project
+        run: |
+          python3 - << 'PY'
+          import os, shutil
+          from PIL import Image
+
+          dirs = [
+              "app/src/main/java/com/letuslearn/app",
+              "app/src/main/res/values",
+              "app/src/main/res/mipmap-mdpi",
+              "app/src/main/res/mipmap-hdpi",
+              "app/src/main/res/mipmap-xhdpi",
+              "app/src/main/res/mipmap-xxhdpi",
+              "app/src/main/res/mipmap-xxxhdpi",
+              "app/src/main/res/mipmap-anydpi-v26",
+              "app/src/main/assets"
+          ]
+          for d in dirs:
+              os.makedirs(d, exist_ok=True)
+
+          logo = Image.open("icon-512.png").convert("RGBA")
+          for folder, px in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              r = logo.resize((px, px), Image.Resampling.LANCZOS)
+              r.save(f"app/src/main/res/{folder}/ic_launcher.png", "PNG")
+              r.save(f"app/src/main/res/{folder}/ic_launcher_round.png", "PNG")
+
+          fg = Image.new("RGBA", (432, 432), (13, 27, 62, 255))
+          inner = logo.resize((310, 310), Image.Resampling.LANCZOS)
+          fg.paste(inner, (61, 61), inner)
+          fg.save("app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png", "PNG")
+
+          shutil.copy("index.html", "app/src/main/assets/index.html")
+          shutil.copy("icon-512.png", "app/src/main/assets/icon-512.png")
+
+          with open("settings.gradle", "w") as f:
+              f.write('pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "LET US LEARN"\ninclude ":app"\n')
+
+          with open("build.gradle", "w") as f:
+              f.write('plugins {\n    id "com.android.application" version "8.4.1" apply false\n    id "org.jetbrains.kotlin.android" version "1.9.24" apply false\n}\n')
+
+          with open("gradle.properties", "w") as f:
+              f.write("org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\nandroid.nonTransitiveRClass=true\n")
+
+          with open("app/build.gradle", "w") as f:
+              f.write('''plugins {
+              id "com.android.application"
+              id "org.jetbrains.kotlin.android"
+          }
+          android {
+              namespace "com.letuslearn.app"
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.letuslearn.app"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword "android"
+                      keyAlias "letuslearn"
+                      keyPassword "android"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          dependencies {
+              implementation "androidx.core:core-ktx:1.13.1"
+              implementation "androidx.appcompat:appcompat:1.7.0"
+          }
+          ''')
+
+          with open("app/src/main/AndroidManifest.xml", "w") as f:
+              f.write('''<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:label="LET US LEARN"
+                  android:theme="@style/Theme.LetUsLearn"
+                  android:usesCleartextTraffic="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          ''')
+
+          with open("app/src/main/res/values/strings.xml", "w") as f:
+              f.write('<resources><string name="app_name">LET US LEARN</string></resources>\n')
+
+          with open("app/src/main/res/values/styles.xml", "w") as f:
+              f.write('<resources><style name="Theme.LetUsLearn" parent="Theme.AppCompat.Light.NoActionBar"><item name="android:statusBarColor">#1E1B4B</item><item name="android:navigationBarColor">#0F172A</item></style></resources>\n')
+
+          with open("app/src/main/res/values/ic_launcher_background.xml", "w") as f:
+              f.write('<resources><color name="ic_launcher_background">#0D1B3E</color></resources>\n')
+
+          for fn in ["ic_launcher.xml", "ic_launcher_round.xml"]:
+              with open(f"app/src/main/res/mipmap-anydpi-v26/{fn}", "w") as f:
+                  f.write('<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n')
+
+          with open("app/src/main/java/com/letuslearn/app/MainActivity.kt", "w") as f:
+              f.write('''package com.letuslearn.app
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.app.Activity
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.net.Uri
+
+          
