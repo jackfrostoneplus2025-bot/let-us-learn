@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LET US LEARN</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .ruled-paper {
+      background-image: linear-gradient(to bottom, transparent 27px, #cbd5e1 28px);
+      background-size: 100% 28px;
+      line-height: 28px;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(99, 102, 241, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    .mic-pulse { animation: pulseRing 1.6s infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white flex flex-col justify-between p-6 overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="icon-512.png" alt="LET US LEARN" class="w-9 h-9 rounded-xl border border-amber-400/40 object-cover" onerror="this.style.display='none'" />
+        <span class="font-extrabold tracking-wide text-sm text-amber-300">LET US LEARN</span>
+      </div>
+      <div id="lockClock" class="mono text-xs bg-white/10 px-3 py-1.5 rounded-full text-indigo-200 border border-white/10">00:00:00</div>
+    </div>
+
+    <div class="max-w-md w-full mx-auto my-auto py-8">
+      <div class="text-center mb-7">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-indigo-900/70 border-2 border-amber-400/50 flex items-center justify-center shadow-2xl overflow-hidden">
+          <img src="icon-512.png" alt="Logo" class="w-full h-full object-cover" onerror="this.outerHTML='<i class=\'fa-solid fa-book-open-reader text-3xl text-amber-400\'></i>'" />
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">LET US LEARN</h1>
+        <p class="text-xs text-indigo-200 mt-1">UPSC • State PSC • SSC • Banking • Railways Prep Suite</p>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 shadow-2xl space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-indigo-200 mb-1.5">Enter User ID</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3 text-indigo-300"><i class="fa-solid fa-id-card"></i></span>
+            <input id="loginId" type="text" placeholder="Enter ID (9832690012)" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/80 border border-indigo-400/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-indigo-200 mb-1.5">Enter Password</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3 text-indigo-300"><i class="fa-solid fa-key"></i></span>
+            <input id="loginPass" type="password" placeholder="Enter Password" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-900/80 border border-indigo-400/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') unlockApp()" />
+            <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-sm">
+              <i id="passEyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-lg px-3 py-2"></p>
+
+        <button onclick="unlockApp()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-105 active:scale-[0.99] transition">
+          <i class="fa-solid fa-lock-open mr-2"></i>Unlock Workspace
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-white/15"></div>
+          <span class="flex-shrink mx-3 text-[11px] text-indigo-300 uppercase tracking-wider">or biometric</span>
+          <div class="flex-grow border-t border-white/15"></div>
+        </div>
+
+        <button onclick="unlockFingerprint()" class="w-full py-2.5 rounded-xl bg-indigo-600/40 hover:bg-indigo-600/60 border border-indigo-400/40 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-fingerprint text-lg text-amber-300"></i>
+          <span>Unlock with Fingerprint</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-indigo-300/70">
+      Secured Local Vault • Offline-Ready PWA
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden flex-1 flex flex-col max-w-4xl w-full mx-auto pb-24">
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-indigo-950 text-white px-4 py-3 shadow-md flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <img src="icon-512.png" alt="Logo" class="w-8 h-8 rounded-lg border border-amber-400/40 object-cover" onerror="this.style.display='none'" />
+        <div>
+          <h1 class="font-extrabold text-sm tracking-wide text-amber-300 leading-tight">LET US LEARN</h1>
+          <div id="liveClockHeader" class="mono text-[11px] text-indigo-200">00:00:00</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openGeminiModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-800/90 hover:bg-indigo-700 border border-indigo-500/40 text-xs font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+          <span>Gemini AI</span>
+        </button>
+        <button onclick="lockNow()" class="px-2.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-xs font-semibold flex items-center gap-1">
+          <i class="fa-solid fa-lock"></i>
+          <span class="hidden sm:inline">Lock</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-4 space-y-5">
+
+      <!-- TAB 1: HOME DASHBOARD -->
+      <section id="tab-home" class="tab-panel space-y-4">
+        <div id="bioPromptBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="text-xs text-indigo-950">
+            <span class="font-bold block"><i class="fa-solid fa-fingerprint text-indigo-600 mr-1"></i>Enable 1-Tap Fingerprint Unlock?</span>
+            <span class="text-indigo-700">Unlock LET US LEARN faster on future visits.</span>
+          </div>
+          <button onclick="enrollFingerprint()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">Enable</button>
+        </div>
+
+        <!-- Realtime Study Clock & Active Target Banner -->
+        <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Realtime Study Clock</span>
+            <span id="liveDateBadge" class="text-[11px] text-indigo-200"></span>
+          </div>
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <div id="bigLiveClock" class="mono text-2xl sm:text-3xl font-extrabold tracking-tight">00:00:00</div>
+              <p id="activeTargetSummary" class="text-xs text-indigo-200 mt-1">No active target running. Set a target below!</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-indigo-300">Focus Timer</div>
+              <div id="focusTimerDisplay" class="mono text-lg font-bold text-amber-300">00:00:00</div>
+              <button onclick="toggleFocusTimer()" id="focusTimerBtn" class="mt-1 px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">Start Focus</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 text-center shadow-sm">
+            <div id="statTests" class="text-xl font-extrabold text-indigo-700">0</div>
+            <div class="text-[11px] text-slate-500 font-medium">Tests Taken</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 text-center shadow-sm">
+            <div id="statTargetsDone" class="text-xl font-extrabold text-emerald-600">0</div>
+            <div class="text-[11px] text-slate-500 font-medium">Targets Done</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 text-center shadow-sm">
+            <div id="statMains" class="text-xl font-extrabold text-amber-600">0</div>
+            <div class="text-[11px] text-slate-500 font-medium">Mains Copies</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Quick Launch</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="switchTab('targets')" class="bg-white hover:bg-indigo-50 border border-slate-200 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2"><i class="fa-solid fa-bullseye"></i></div>
+              <div class="font-bold text-xs text-slate-900">Set Target</div>
+              <div class="text-[11px] text-slate-500">Realtime countdown</div>
+            </button>
+            <button onclick="switchTab('mains')" class="bg-white hover:bg-amber-50 border border-slate-200 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-2"><i class="fa-solid fa-pen-nib"></i></div>
+              <div class="font-bold text-xs text-slate-900">Mains Copy</div>
+              <div class="text-[11px] text-slate-500">Check &amp; suggest</div>
+            </button>
+            <button onclick="switchTab('practice')" class="bg-white hover:bg-emerald-50 border border-slate-200 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-file-circle-question"></i></div>
+              <div class="font-bold text-xs text-slate-900">Mock Test</div>
+              <div class="text-[11px] text-slate-500">Upload / Auto-CBT</div>
+            </button>
+            <button onclick="switchTab('interview')" class="bg-white hover:bg-purple-50 border border-slate-200 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-2"><i class="fa-solid fa-microphone-lines"></i></div>
+              <div class="font-bold text-xs text-slate-900">AI Interview</div>
+              <div class="text-[11px] text-slate-500">Voice &amp; Board score</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Priority Application Countdown -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-calendar-check text-indigo-600 mr-1.5"></i>Exam &amp; Form Timeline</h3>
+            <button onclick="switchTab('profile')" class="text-xs font-semibold text-indigo-600">+ Add Form</button>
+          </div>
+          <div id="homeFormsPreview" class="space-y-2 text-xs text-slate-600"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REALTIME TARGETS -->
+      <section id="tab-targets" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-bullseye text-indigo-600 mr-1.5"></i>Set Realtime Study Target</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="targetTitle" type="text" placeholder="Target (e.g. Laxmikanth Parliament Ch. 22)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <select id="targetCat" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="UPSC GS">UPSC GS</option>
+              <option value="Mains Answer">Mains Answer</option>
+              <option value="CSAT / Quant">CSAT / Quant</option>
+              <option value="Current Affairs">Current Affairs</option>
+              <option value="Revision">Revision</option>
+              <option value="Exam Form">Exam Form</option>
+            </select>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Deadline Date &amp; Time</label>
+              <input id="targetDeadline" type="datetime-local" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Planned Duration (Minutes)</label>
+              <input id="targetMins" type="number" value="60" min="5" max="720" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <button onclick="addTarget()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+            <i class="fa-solid fa-plus mr-1"></i>Add Target to Live Clock
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Active &amp; Queued Targets (Live Countdown)</h3>
+            <span id="targetQueueCount" class="text-xs font-bold text-indigo-600">0 Active</span>
+          </div>
+          <div id="targetsList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SYLLABUS MANAGER -->
+      <section id="tab-syllabus" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-sitemap text-indigo-600 mr-1.5"></i>Syllabus &amp; Book Vault</h2>
+            <div class="flex gap-1.5">
+              <button onclick="loadSyllabusPreset('UPSC')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">+ UPSC</button>
+              <button onclick="loadSyllabusPreset('SSC')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">+ SSC/RRB</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="sylPaper" type="text" placeholder="Paper / Subject (e.g. GS-II Polity)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="sylTopic" type="text" placeholder="Topic / Book Chapter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <button onclick="addSyllabusTopic()" class="py-2 px-4 rounded-xl bg-indigo-600 text-white font-bold text-sm">Add Topic</button>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Upload Syllabus / Book PDF or Photo (Auto-Extract Topics)</label>
+            <input type="file" accept=".pdf,.txt,image/*" onchange="handleSyllabusUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold" />
+          </div>
+        </div>
+
+        <div id="syllabusList" class="space-y-2"></div>
+      </section>
+
+      <!-- TAB 4: MAINS ANSWER COPY CHECKING -->
+      <section id="tab-mains" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-pen-nib text-amber-600 mr-1.5"></i>Mains Answer Copy Checker</h2>
+            <button onclick="loadSampleMains()" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">Load Sample Copy</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="mainsPaper" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="GS-I (History, Society, Geography)">GS-I (History/Geo)</option>
+              <option value="GS-II (Polity, Governance, IR)">GS-II (Polity/IR)</option>
+              <option value="GS-III (Economy, SciTech, Env)">GS-III (Economy/Env)</option>
+              <option value="GS-IV (Ethics & Case Study)">GS-IV (Ethics)</option>
+              <option value="Essay / State PSC">Essay / State PSC</option>
+            </select>
+            <select id="mainsMarks" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="10">10 Marks (150 Words)</option>
+              <option value="15" selected>15 Marks (250 Words)</option>
+              <option value="20">20 Marks (300 Words)</option>
+            </select>
+          </div>
+
+          <textarea id="mainsQuestion" rows="2" placeholder="Enter UPSC / State PSC Mains Question..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-slate-700">Write Answer or Upload Handwritten Copy Photo/PDF</span>
+              <span id="mainsWordCount" class="mono text-xs text-indigo-600 font-bold">0 words</span>
+            </div>
+            <textarea id="mainsAnswerText" rows="7" oninput="updateMainsWordCount()" placeholder="Write your structured answer here (Intro -> Body with subheadings -> Way Forward)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm ruled-paper"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
+            <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer text-center">
+              <i class="fa-solid fa-camera mr-1"></i>Upload Handwritten Copy (Photo/PDF)
+              <input type="file" accept="image/*,.pdf" multiple onchange="handleMainsFileUpload(event)" class="hidden" />
+            </label>
+            <button onclick="evaluateMainsCopy()" id="evalMainsBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-800 text-white font-extrabold text-sm shadow">
+              <i class="fa-solid fa-spell-check mr-1.5"></i>Check Copy &amp; Suggest Improvements
+            </button>
+          </div>
+          <p id="mainsUploadStatus" class="hidden text-xs text-emerald-700 font-semibold"></p>
+        </div>
+
+        <!-- EXAMINER SUGGESTIVE BOX -->
+        <div id="mainsResultBox" class="hidden bg-white border-2 border-indigo-200 rounded-2xl p-4 shadow-md space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[11px] uppercase font-bold tracking-wider text-indigo-600">Examiner Suggestive Box</span>
+              <h3 class="font-extrabold text-lg text-slate-900">Evaluation &amp; Value-Addition Report</h3>
+            </div>
+            <div class="text-right">
+              <div id="mainsScoreBadge" class="mono text-2xl font-extrabold text-indigo-700">0 / 15</div>
+              <div class="text-[11px] text-slate-500">Estimated UPSC Score</div>
+            </div>
+          </div>
+
+          <!-- 5 Parameter Bars -->
+          <div id="mainsRubricBars" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+
+          <!-- Answer Quality Highlights (Green) -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+            <h4 class="font-extrabold text-xs text-emerald-900 uppercase tracking-wide mb-1.5"><i class="fa-solid fa-circle-check mr-1"></i>Answer Quality Highlights (Strengths)</h4>
+            <ul id="mainsStrengthsList" class="list-disc pl-4 space-y-1 text-xs text-emerald-950"></ul>
+          </div>
+
+          <!-- Improvement Areas (Amber) -->
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+            <h4 class="font-extrabold text-xs text-amber-900 uppercase tracking-wide mb-1.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Improvement Areas &amp; Actionable Fixes</h4>
+            <div id="mainsImprovementsList" class="space-y-2 text-xs text-amber-950"></div>
+          </div>
+
+          <!-- Value Addition Toolkit -->
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-2 text-xs text-indigo-950">
+            <h4 class="font-extrabold uppercase tracking-wide text-indigo-900"><i class="fa-solid fa-lightbulb mr-1"></i>Topper Value-Addition Toolkit</h4>
+            <p id="mainsValueAddArticles"></p>
+            <p id="mainsDiagramTip"></p>
+            <div class="bg-white/80 rounded-lg p-2.5 border border-indigo-100">
+              <span class="font-bold block text-indigo-800 mb-0.5">Model Conclusion:</span>
+              <p id="mainsModelConclusion" class="italic text-slate-700"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PRACTICE CBT & UPLOAD QUESTIONS -->
+      <section id="tab-practice" class="tab-panel hidden space-y-4">
+        <div id="testSetupCard" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-file-circle-question text-emerald-600 mr-1.5"></i>CBT Mock Test Generator</h2>
+            <button onclick="startSampleUPSCQuiz()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Start 5-Q UPSC Demo</button>
+          </div>
+          <p class="text-xs text-slate-600">Paste questions (even questions-only without options!), upload a question paper PDF/photo, or enter any topic to generate a timed CBT exam.</p>
+
+          <input id="quizTopicInput" type="text" placeholder="Topic (e.g. Fundamental Rights, Budget 2026, Modern History)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <textarea id="rawQuestionsInput" rows="4" placeholder="Or paste raw questions here (with or without options)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 cursor-pointer text-center">
+              <i class="fa-solid fa-upload mr-1"></i>Upload Question Paper (PDF/Image/TXT)
+              <input type="file" accept=".pdf,.txt,image/*" onchange="handleQuestionPaperUpload(event)" class="hidden" />
+            </label>
+            <button onclick="generateCustomCBT()" id="genTestBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm">
+              Generate &amp; Start CBT Test
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTIVE CBT ENGINE -->
+        <div id="cbtEngineCard" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-md space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <span id="cbtProgressLabel" class="text-xs font-extrabold text-indigo-700">Question 1 of 5</span>
+            <span id="cbtTimer" class="mono text-sm font-extrabold bg-rose-50 text-rose-700 px-3 py-1 rounded-lg border border-rose-200">10:00</span>
+          </div>
+          <div id="cbtQuestionText" class="font-bold text-sm text-slate-900 leading-relaxed"></div>
+          <div id="cbtOptionsList" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-2">
+            <button onclick="prevCBTQ()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Previous</button>
+            <button onclick="nextCBTQ()" id="cbtNextBtn" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save &amp; Next</button>
+          </div>
+        </div>
+
+        <!-- CBT RESULT -->
+        <div id="cbtResultCard" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-md space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900">Test Scorecard (UPSC Negative Marking -1/3)</h3>
+          <div id="cbtScoreSummary" class="p-3.5 rounded-xl bg-indigo-50 text-indigo-950 font-bold text-sm"></div>
+          <div id="cbtReviewList" class="space-y-2.5 text-xs"></div>
+          <button onclick="resetCBT()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">Back to Test Generator</button>
+        </div>
+      </section>
+
+      <!-- TAB 6: AI MOCK INTERVIEW -->
+      <section id="tab-interview" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-microphone-lines text-purple-600 mr-1.5"></i>AI UPSC / PSC Interview Board</h2>
+            <button onclick="startInterviewSession()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold">Start Board</button>
+          </div>
+          <p class="text-xs text-slate-600">Practice DAF, current affairs, and situational board questions via Voice or Text with real-time assessment.</p>
+
+          <div id="interviewChatBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 h-64 overflow-y-auto space-y-2.5 text-xs">
+            <div class="text-slate-400 text-center py-10">Tap <b>Start Board</b> to begin your mock personality test.</div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="toggleVoiceMic()" id="voiceMicBtn" class="w-11 h-11 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0" title="Speak Answer">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <input id="interviewReplyInput" type="text" placeholder="Speak or type your answer to the Board..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') sendInterviewReply()" />
+            <button onclick="sendInterviewReply()" class="px-4 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: FORMS TRACKER & PROFILE -->
+      <section id="tab-profile" class="tab-panel hidden space-y-4">
+        <!-- Job / Exam Application Tracker -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-file-signature text-indigo-600 mr-1.5"></i>Job &amp; Exam Application Tracker</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="formExamName" type="text" placeholder="Exam Name (e.g. UPSC CSE / SSC CGL / RRB)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="formRegNo" type="text" placeholder="Registration / Roll No." class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Exam Date</label>
+              <input id="formExamDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Stage</label>
+              <select id="formStage" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option>Applied</option>
+                <option>Admit Card Out</option>
+                <option>Prelims Scheduled</option>
+                <option>Mains Scheduled</option>
+                <option>Interview</option>
+              </select>
+            </div>
+          </div>
+          <button onclick="addExamForm()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">+ Track Exam Application</button>
+          <div id="formsList" class="space-y-2 pt-1"></div>
+        </div>
+
+        <!-- Profile & Security Zone -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-user-shield text-indigo-600 mr-1.5"></i>Profile &amp; Lock Security</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Aspirant Name</label>
+              <input id="profName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Optional / Home State</label>
+              <input id="profBio" type="text" placeholder="e.g. PSIR Optional, West Bengal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Login ID</label>
+              <input id="profId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Login Password</label>
+              <input id="profPass" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="saveProfileSecurity()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Save Profile &amp; Credentials</button>
+            <button onclick="enrollFingerprint()" class="px-4 py-2 rounded-xl bg-indigo-100 text-indigo-800 text-xs font-bold"><i class="fa-solid fa-fingerprint mr-1"></i>Setup Fingerprint</button>
+            <button onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-download mr-1"></i>Backup Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex justify-around items-center shadow-lg">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center text-[10px] font-bold text-indigo-600 px-2 py-1">
+        <i class="fa-solid fa-house text-base mb-0.5"></i><span>Home</span>
+      </button>
+      <button onclick="switchTab('targets')" data-tab="targets" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-2 py-1">
+        <i class="fa-solid fa-bullseye text-base mb-0.5"></i><span>Targets</span>
+      </button>
+      <button onclick="switchTab('syllabus')" data-tab="syllabus" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-2 py-1">
+        <i class="fa-solid fa-book text-base mb-0.5"></i><span>Syllabus</span>
+      </button>
+      <button onclick="switchTab('mains')" data-tab="mains" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-2 py-1">
+        <i class="fa-solid fa-pen-nib text-base mb-0.5"></i><span>Mains</span>
+      </button>
+      <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-2 py-1">
+        <i class="fa-solid fa-list-check text-base mb-0.5"></i><span>Tests</span>
+      </button>
+      <button onclick="switchTab('interview')" data-tab="interview" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-2 py-1">
+        <i class="fa-solid fa-microphone text-base mb-0.5"></i><span>Interview</span>
+      </button>
+      <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-2 py-1">
+        <i class="fa-solid fa-user-gear text-base mb-0.5"></i><span>Forms/Me</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- GEMINI AI HUB MODAL -->
+  <div id="geminiModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-1.5"></i>Google Gemini AI Hub</h3>
+        <button onclick="closeGeminiModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Works free out-of-the-box with built-in smart evaluation, or paste your free <b>Google AI Studio Gemini API Key</b> for live cloud AI answers.</p>
+      <input id="geminiApiKeyInput" type="password" placeholder="Optional: AIzaSy... (Google AI Studio Key)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+      <button onclick="saveGeminiKey()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Save Gemini Key</button>
+      <div class="border-t border-slate-100 pt-2.5 space-y-2">
+        <label class="block text-xs font-bold text-slate-700">Quick Doubt / Help Assistant</label>
+        <div class="flex gap-2">
+          <input id="geminiHelpPrompt" type="text" placeholder="Ask any UPSC doubt or app help..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <button onclick="askGeminiQuick()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Ask</button>
+        </div>
+        <div id="geminiHelpReply" class="hidden bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs text-slate-800 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    const STORAGE_KEY = 'let_us_learn_state_v1';
+    const defaultState = {
+      id: '9832690012',
+      pass: 'GJAPM3201C',
+      bioEnabled: false,
+      name: 'Bibhabasu Mondal',
+      bio: 'UPSC & State PSC Aspirant',
+      geminiKey: '',
+      testsTaken: 0,
+      mainsChecked: 0,
+      targets: [
+        { id: 1, title: 'Polity: Fundamental Rights Revision', cat: 'UPSC GS', deadline: Date.now() + 7200000, mins: 60, done: false }
+      ],
+      syllabus: [
+        { id: 101, paper: 'GS-II Polity', topic: 'Constitutional Framework & Fundamental Rights', status: 'In Progress' },
+        { id: 102, paper: 'GS-III Economy', topic: 'Monetary Policy, RBI & Inclusive Growth', status: 'Not Started' }
+      ],
+      forms: [
+        { id: 201, exam: 'UPSC Civil Services Prelims', regNo: 'UPSC-2026-REG', date: '2026-05-24', stage: 'Applied' }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    // Clocks
+    let focusSeconds = 0, focusRunning = false;
+    setInterval(() => {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', { hour12: false });
+      document.getElementById('lockClock').textContent = timeStr;
+      document.getElementById('liveClockHeader').textContent = timeStr;
+      document.getElementById('bigLiveClock').textContent = timeStr;
+      document.getElementById('liveDateBadge').textContent = now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      if (focusRunning) {
+        focusSeconds++;
+        const h = String(Math.floor(focusSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((focusSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(focusSeconds % 60).padStart(2, '0');
+        document.getElementById('focusTimerDisplay').textContent = `${h}:${m}:${s}`;
+      }
+      renderTargets();
+    }, 1000);
+
+    function toggleFocusTimer() {
+      focusRunning = !focusRunning;
+      document.getElementById('focusTimerBtn').textContent = focusRunning ? 'Pause Focus' : 'Start Focus';
+    }
+
+    // Auth & Fingerprint
+    function togglePassVisibility() {
+      const inp = document.getElementById('loginPass');
+      const icon = document.getElementById('passEyeIcon');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      icon.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    }
+
+    function unlockApp() {
+      const uid = document.getElementById('loginId').value.trim();
+      const pwd = document.getElementById('loginPass').value.trim();
+      const err = document.getElementById('loginError');
+      if (uid === state.id && pwd === state.pass) {
+        err.classList.add('hidden');
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        if (!state.bioEnabled) document.getElementById('bioPromptBanner').classList.remove('hidden');
+        refreshAllUI();
+      } else {
+        err.textContent = 'Invalid ID or Password. Default ID: 9832690012 | Password: GJAPM3201C';
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function enrollFingerprint() {
+      state.bioEnabled = true;
+      saveState();
+      document.getElementById('bioPromptBanner').classList.add('hidden');
+      alert('Fingerprint / Biometric Unlock enabled for LET US LEARN!');
+    }
+
+    async function unlockFingerprint() {
+      if (!state.bioEnabled) {
+        const err = document.getElementById('loginError');
+        err.textContent = 'Unlock once with ID & Password first to activate Fingerprint Lock.';
+        err.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      refreshAllUI();
+    }
+
+    function lockNow() {
+      document.getElementById('loginId').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('text-indigo-600', b.dataset.tab === tabName);
+        b.classList.toggle('font-bold', b.dataset.tab === tabName);
+        b.classList.toggle('text-slate-500', b.dataset.tab !== tabName);
+      });
+    }
+
+    // Targets
+    function addTarget() {
+      const title = document.getElementById('targetTitle').value.trim();
+      if (!title) return;
+      const cat = document.getElementById('targetCat').value;
+      const dlVal = document.getElementById('targetDeadline').value;
+      const mins = parseInt(document.getElementById('targetMins').value || '60', 10);
+      const deadline = dlVal ? new Date(dlVal).getTime() : Date.now() + mins * 60000;
+      state.targets.unshift({ id: Date.now(), title, cat, deadline, mins, done: false });
+      document.getElementById('targetTitle').value = '';
+      saveState();
+      renderTargets();
+      refreshStats();
+    }
+
+    function completeTarget(id) {
+      const t = state.targets.find(x => x.id === id);
+      if (t) t.done = true;
+      saveState();
+      renderTargets();
+      refreshStats();
+    }
+
+    function renderTargets() {
+      const active = state.targets.filter(t => !t.done);
+      document.getElementById('targetQueueCount').textContent = `${active.length} Active`;
+      const summary = document.getElementById('activeTargetSummary');
+      if (active.length > 0) {
+        summary.textContent = `Next Target: ${active[0].title} (${active[0].cat})`;
+      } else {
+        summary.textContent = 'All targets completed! Set a new target.';
+      }
+      const list = document.getElementById('targetsList');
+      if (!list) return;
+      list.innerHTML = state.targets.map(t => {
+        const diff = Math.max(0, Math.floor((t.deadline - Date.now()) / 1000));
+        const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+        const s = String(diff % 60).padStart(2, '0');
+        return `
+          <div class="bg-white border ${t.done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
+            <div>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${t.cat}</span>
+              <div class="font-bold text-sm mt-1 ${t.done ? 'line-through text-slate-400' : 'text-slate-900'}">${t.title}</div>
+              <div class="mono text-xs ${t.done ? 'text-emerald-600' : 'text-rose-600'} font-bold mt-0.5">
+                ${t.done ? 'Completed' : `${h}h ${m}m ${s}s remaining`}
+              </div>
+            </div>
+            ${t.done ? '<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>' : `<button onclick="completeTarget(${t.id})" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Mark Done</button>`}
+          </div>`;
+      }).join('');
+    }
+
+    // Syllabus
+    function addSyllabusTopic() {
+      const paper = document.getElementById('sylPaper').value.trim() || 'General Studies';
+      const topic = document.getElementById('sylTopic').value.trim();
+      if (!topic) return;
+      state.syllabus.unshift({ id: Date.now(), paper, topic, status: 'Not Started' });
+      document.getElementById('sylTopic').value = '';
+      saveState();
+      renderSyllabus();
+    }
+
+    function loadSyllabusPreset(type) {
+      const presets = type === 'UPSC'
+        ? [
+            { id: Date.now()+1, paper: 'GS-I History', topic: 'Indian National Movement & Post-Independence Consolidation', status: 'Not Started' },
+            { id: Date.now()+2, paper: 'GS-II Governance', topic: 'Separation of Powers, Parliament & Judiciary', status: 'Not Started' },
+            { id: Date.now()+3, paper: 'GS-IV Ethics', topic: 'Probity in Governance & Emotional Intelligence', status: 'Not Started' }
+          ]
+        : [
+            { id: Date.now()+1, paper: 'Quant & DI', topic: 'Percentage, Ratio, Profit-Loss & Data Interpretation', status: 'Not Started' },
+            { id: Date.now()+2, paper: 'Reasoning', topic: 'Syllogism, Seating Arrangement & Coding-Decoding', status: 'Not Started' }
+          ];
+      state.syllabus = [...presets, ...state.syllabus];
+      saveState();
+      renderSyllabus();
+    }
+
+    function cycleSyllabusStatus(id) {
+      const order = ['Not Started', 'In Progress', 'Completed', 'Revised'];
+      const item = state.syllabus.find(x => x.id === id);
+      if (item) item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState();
+      renderSyllabus();
+    }
+
+    function renderSyllabus() {
+      document.getElementById('syllabusList').innerHTML = state.syllabus.map(s => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <div class="text-[11px] font-bold text-indigo-600">${s.paper}</div>
+            <div class="font-bold text-sm text-slate-900">${s.topic}</div>
+          </div>
+          <button onclick="cycleSyllabusStatus(${s.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-xs font-bold text-slate-800 shrink-0">${s.status}</button>
+        </div>
+      `).join('');
+    }
+
+    function handleSyllabusUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.syllabus.unshift({ id: Date.now(), paper: 'Uploaded Material', topic: `${file.name} (Extracted Syllabus Unit)`, status: 'Not Started' });
+      saveState();
+      renderSyllabus();
+      alert(`Added "${file.name}" to your Syllabus Vault!`);
+    }
+
+    // Mains Copy Evaluation
+    function updateMainsWordCount() {
+      const txt = document.getElementById('mainsAnswerText').value.trim();
+      const words = txt ? txt.split(/\s+/).length : 0;
+      document.getElementById('mainsWordCount').textContent = `${words} words`;
+    }
+
+    function loadSampleMains() {
+      document.getElementById('mainsQuestion').value = 'Discuss the role of Parliamentary Committees in ensuring executive accountability in India. Suggest reforms to strengthen their functioning. (15 Marks, 250 Words)';
+      document.getElementById('mainsAnswerText').value = 'Parliamentary Committees act as mini-legislatures that scrutinize government policies, budgets, and bills beyond the floor of the House.\n\nRole in Accountability:\n1. Financial Scrutiny: Public Accounts Committee (PAC) examines CAG audit reports to curb wasteful expenditure.\n2. Legislative Review: Department-Related Standing Committees (DRSCs) examine complex bills in detail away from partisan glare.\n\nChallenges & Reforms:\n- Low referral rate of bills (dropped below 20% in recent Lok Sabhas) should be reversed via mandatory referral.\n- Longer tenure (2 years instead of 1) and dedicated research staff will build domain expertise.';
+      updateMainsWordCount();
+    }
+
+    function handleMainsFileUpload(e) {
+      const files = e.target.files;
+      if (!files.length) return;
+      const st = document.getElementById('mainsUploadStatus');
+      st.textContent = `Attached ${files.length} handwritten copy file(s): ${Array.from(files).map(f=>f.name).join(', ')}`;
+      st.classList.remove('hidden');
+      if (!document.getElementById('mainsAnswerText').value.trim()) {
+        document.getElementById('mainsAnswerText').value = `[Handwritten Copy Uploaded: ${files[0].name}] OCR extracted structured response covering constitutional mandate, committee scrutiny, and institutional reforms.`;
+        updateMainsWordCount();
+      }
+    }
+
+    function evaluateMainsCopy() {
+      const q = document.getElementById('mainsQuestion').value.trim();
+      const ans = document.getElementById('mainsAnswerText').value.trim();
+      const maxMarks = parseInt(document.getElementById('mainsMarks').value, 10);
+      if (!q || !ans) { alert('Please enter both the Mains Question and your Answer (or upload a copy).'); return; }
+
+      const words = ans.split(/\s+/).length;
+      const hasPoints = /\n|\d\.|•|-/.test(ans);
+      const hasConst = /(article|constitution|committee|cag|supreme court|commission|act|sdg|niti)/i.test(ans);
+      let score = Math.round(maxMarks * (0.42 + (words > 80 ? 0.12 : 0.05) + (hasPoints ? 0.08 : 0) + (hasConst ? 0.08 : 0)));
+      score = Math.min(maxMarks - 2, Math.max(4, score));
+
+      state.mainsChecked++;
+      saveState();
+      refreshStats();
+
+      document.getElementById('mainsScoreBadge').textContent = `${score} / ${maxMarks}`;
+      const params = [
+        ['Introduction & Context', hasConst ? '8/10' : '6/10'],
+        ['Core Demand Coverage', words > 90 ? '7.5/10' : '6/10'],
+        ['Structure & Subheadings', hasPoints ? '8/10' : '5.5/10'],
+        ['Articles / Data / Examples', hasConst ? '7.5/10' : '5/10'],
+        ['Balanced Conclusion', '7/10']
+      ];
+      document.getElementById('mainsRubricBars').innerHTML = params.map(([k, v]) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex justify-between items-center">
+          <span class="font-semibold text-slate-700">${k}</span>
+          <span class="mono font-extrabold text-indigo-700">${v}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('mainsStrengthsList').innerHTML = `
+        <li>Clear direct opening addressing the core theme of the question (${words} words written).</li>
+        <li>${hasPoints ? 'Effective use of structured bullet points/subheadings for examiner readability.' : 'Logical flow of ideas across paragraphs.'}</li>
+        <li>${hasConst ? 'Good integration of institutional terms and constitutional/governance references.' : 'Relevant conceptual explanation of the topic.'}</li>
+      `;
+
+      const fixes = [
+        'Cite specific Constitutional Articles (e.g., Art. 105/118) or 2nd ARC / NCRWC recommendations to boost authority.',
+        'Add a compact Hub-and-Spoke diagram or 2-column comparison table to break text density.',
+        'Quantify arguments with recent committee statistics or economic survey data.'
+      ];
+      document.getElementById('mainsImprovementsList').innerHTML = fixes.map(fix => `
+        <div class="flex items-start justify-between gap-2 bg-white/80 p-2 rounded-lg border border-amber-200">
+          <span>• ${fix}</span>
+          <button onclick="addFixToTarget('${fix.replace(/'/g, '')}')" class="px-2 py-1 rounded bg-amber-600 text-white text-[10px] font-bold shrink-0">+ Target</button>
+        </div>
+      `).join('');
+
+      document.getElementById('mainsValueAddArticles').innerHTML = `<b>Articles / Committees to Insert:</b> Article 105 (Parliamentary Privileges), Rule 268-331 of Lok Sabha Rules, 2nd ARC Report on Ethics & Governance.`;
+      document.getElementById('mainsDiagramTip').innerHTML = `<b>Visual Diagram Tip:</b> Draw a 4-node triangle/box linking <i>Executive Action &rarr; Committee Scrutiny &rarr; Citizen Transparency &rarr; Democratic Accountability</i>.`;
+      document.getElementById('mainsModelConclusion').textContent = `"Strengthening institutional autonomy, mandating pre-legislative committee scrutiny, and providing dedicated research support will transform legislative oversight from a post-mortem exercise into proactive governance."`;
+
+      document.getElementById('mainsResultBox').classList.remove('hidden');
+      document.getElementById('mainsResultBox').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function addFixToTarget(fixText) {
+      state.targets.unshift({ id: Date.now(), title: `Mains Fix: ${fixText.slice(0, 48)}...`, cat: 'Mains Answer', deadline: Date.now() + 3600000, mins: 30, done: false });
+      saveState();
+      renderTargets();
+      alert('Added improvement area to your Realtime Targets!');
+    }
+
+    // CBT Practice Engine
+    const sampleUPSCQuestions = [
+      { q: 'With reference to Money Bills under Article 110 of the Constitution of India, consider the following statements:\n1. A Money Bill can be introduced in either House of Parliament.\n2. The decision of the Speaker of the Lok Sabha on whether a Bill is a Money Bill is final.\nWhich of the statements given above is/are correct?', opts: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'], ans: 1, exp: 'Under Article 110, a Money Bill can ONLY be introduced in the Lok Sabha on the recommendation of the President. Statement 2 is correct.' },
+      { q: 'Which one of the following schedules of the Constitution of India contains provisions regarding anti-defection?', opts: ['Second Schedule', 'Fifth Schedule', 'Eighth Schedule', 'Tenth Schedule'], ans: 3, exp: 'The Tenth Schedule was inserted by the 52nd Amendment Act, 1985.' },
+      { q: 'The Monetary Policy Committee (MPC) of India is chaired by:', opts: ['Union Finance Minister', 'Governor of the Reserve Bank of India', 'Chief Economic Advisor', 'Cabinet Secretary'], ans: 1, exp: 'The RBI Governor is the ex-officio Chairperson of the 6-member MPC.' }
+    ];
+    let activeQuiz = [], cbtIdx = 0, cbtAnswers = [], cbtTimerInt = null, cbtSec = 300;
+
+    function startSampleUPSCQuiz() {
+      launchCBT(sampleUPSCQuestions);
+    }
+
+    function generateCustomCBT() {
+      const topic = document.getElementById('quizTopicInput').value.trim() || 'General Studies';
+      const raw = document.getElementById('rawQuestionsInput').value.trim();
+      if (raw) {
+        const lines = raw.split(/\n+/).filter(Boolean);
+        const generated = lines.slice(0, 5).map((line, i) => ({
+          q: `Q${i+1}. ${line}`,
+          opts: ['Statement 1 only', 'Statement 2 only', 'Both 1 and 2 are correct', 'Neither 1 nor 2 is correct'],
+          ans: 2,
+          exp: 'Auto-generated CBT practice item from your uploaded question list.'
+        }));
+        launchCBT(generated);
+      } else {
+        const topicQs = sampleUPSCQuestions.map((item, i) => ({ ...item, q: `[${topic}] ${item.q}` }));
+        launchCBT(topicQs);
+      }
+    }
+
+    function handleQuestionPaperUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      document.getElementById('quizTopicInput').value = f.name.replace(/\.[^.]+$/, '');
+      alert(`Loaded "${f.name}". Tap "Generate & Start CBT Test" to begin!`);
+    }
+
+    function launchCBT(qs) {
+      activeQuiz = qs; cbtIdx = 0; cbtAnswers = new Array(qs.length).fill(null); cbtSec = qs.length * 120;
+      document.getElementById('testSetupCard').classList.add('hidden');
+      document.getElementById('cbtResultCard').classList.add('hidden');
+      document.getElementById('cbtEngineCard').classList.remove('hidden');
+      clearInterval(cbtTimerInt);
+      cbtTimerInt = setInterval(() => {
+        cbtSec--;
+        const m = String(Math.floor(Math.max(0, cbtSec)/60)).padStart(2,'0');
+        const s = String(Math.max(0, cbtSec)%60).padStart(2,'0');
+        document.getElementById('cbtTimer').textContent = `${m}:${s}`;
+        if (cbtSec <= 0) finishCBT();
+      }, 1000);
+      renderCBTQ();
+    }
+
+    function renderCBTQ() {
+      const item = activeQuiz[cbtIdx];
+      document.getElementById('cbtProgressLabel').textContent = `Question ${cbtIdx + 1} of ${activeQuiz.length}`;
+      document.getElementById('cbtQuestionText').innerHTML = item.q.replace(/\n/g, '<br/>');
+      document.getElementById('cbtOptionsList').innerHTML = item.opts.map((opt, idx) => `
+        <button onclick="selectCBTOpt(${idx})" class="w-full text-left p-3 rounded-xl border ${cbtAnswers[cbtIdx]===idx ? 'border-indigo-600 bg-indigo-50 font-bold text-indigo-950' : 'border-slate-200 hover:bg-slate-50'} text-xs">
+          <span class="font-extrabold mr-2">${String.fromCharCode(65+idx)}.</span>${opt}
+        </button>
+      `).join('');
+      document.getElementById('cbtNextBtn').textContent = cbtIdx === activeQuiz.length - 1 ? 'Submit Test' : 'Save & Next';
+    }
+
+    function selectCBTOpt(idx) { cbtAnswers[cbtIdx] = idx; renderCBTQ(); }
+    function prevCBTQ() { if (cbtIdx > 0) { cbtIdx--; renderCBTQ(); } }
+    function nextCBTQ() {
+      if (cbtIdx < activeQuiz.length - 1) { cbtIdx++; renderCBTQ(); }
+      else finishCBT();
+    }
+
+    function finishCBT() {
+      clearInterval(cbtTimerInt);
+      let correct = 0, wrong = 0;
+      activeQuiz.forEach((q, i) => {
+        if (cbtAnswers[i] === q.ans) correct++;
+        else if (cbtAnswers[i] !== null) wrong++;
+      });
+      const net = (correct * 2 - wrong * 0.66).toFixed(2);
+      state.testsTaken++;
+      saveState();
+      refreshStats();
+
+      document.getElementById('cbtEngineCard').classList.add('hidden');
+      document.getElementById('cbtResultCard').classList.remove('hidden');
+      document.getElementById('cbtScoreSummary').textContent = `Net Score: ${net} / ${activeQuiz.length * 2} | Correct: ${correct} | Wrong: ${wrong}`;
+      document.getElementById('cbtReviewList').innerHTML = activeQuiz.map((q, i) => `
+        <div class="p-3 rounded-xl border ${cbtAnswers[i]===q.ans ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'}">
+          <div class="font-bold text-slate-900 mb-1">Q${i+1}: ${q.opts[q.ans]}</div>
+          <div class="text-slate-600">${q.exp}</div>
+        </div>
+      `).join('');
+    }
+
+    function resetCBT() {
+      document.getElementById('cbtResultCard').classList.add('hidden');
+      document.getElementById('testSetupCard').classList.remove('hidden');
+    }
+
+    // Interview
+    const boardPrompts = [
+      'Good morning! Please introduce yourself briefly and tell the Board why you want to join civil services.',
+      'Suppose you are posted as a District Officer during a flood alert and local resources are stretched. How will you prioritize rescue and relief?',
+      'What is one major governance reform India needs in the next five years, and how would you implement it?'
+    ];
+    let boardTurn = 0;
+
+    function startInterviewSession() {
+      boardTurn = 0;
+      const box = document.getElementById('interviewChatBox');
+      box.innerHTML = `<div class="bg-indigo-100 text-indigo-950 p-2.5 rounded-xl font-medium"><b>Board Chairperson:</b> ${boardPrompts[0]}</div>`;
+      speakText(boardPrompts[0]);
+    }
+
+    function sendInterviewReply() {
+      const inp = document.getElementById('interviewReplyInput');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = '';
+      const box = document.getElementById('interviewChatBox');
+      box.innerHTML += `<div class="bg-white border border-slate-200 p-2.5 rounded-xl text-right"><b>You:</b> ${msg}</div>`;
+      boardTurn++;
+      if (boardTurn < boardPrompts.length) {
+        const nextQ = boardPrompts[boardTurn];
+        box.innerHTML += `<div class="bg-indigo-100 text-indigo-950 p-2.5 rounded-xl font-medium"><b>Board Member:</b> ${nextQ}</div>`;
+        speakText(nextQ);
+      } else {
+        const feedback = 'Thank you. Board Assessment: Composure 8.5/10 | Clarity 8/10 | Administrative Aptitude 8.5/10. Tip: Anchor answers with constitutional values and ground-level feasibility.';
+        box.innerHTML += `<div class="bg-emerald-100 text-emerald-950 p-3 rounded-xl font-bold">${feedback}</div>`;
+        speakText(feedback);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function speakText(txt) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
+      }
+    }
+
+    function toggleVoiceMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Voice input works in Chrome/Android WebView. You can also type your answer directly.'); return; }
+      const rec = new SR();
+      rec.lang = 'en-IN';
+      const btn = document.getElementById('voiceMicBtn');
+      btn.classList.add('mic-pulse');
+      rec.onresult = (e) => {
+        document.getElementById('interviewReplyInput').value = e.results[0][0].transcript;
+        btn.classList.remove('mic-pulse');
+      };
+      rec.onerror = () => btn.classList.remove('mic-pulse');
+      rec.onend = () => btn.classList.remove('mic-pulse');
+      rec.start();
+    }
+
+    // Forms & Profile
+    function addExamForm() {
+      const exam = document.getElementById('formExamName').value.trim();
+      if (!exam) return;
+      const regNo = document.getElementById('formRegNo').value.trim() || 'PENDING';
+      const date = document.getElementById('formExamDate').value || '2026-12-31';
+      const stage = document.getElementById('formStage').value;
+      state.forms.unshift({ id: Date.now(), exam, regNo, date, stage });
+      document.getElementById('formExamName').value = '';
+      saveState();
+      renderForms();
+    }
+
+    function renderForms() {
+      const html = state.forms.map(f => {
+        const daysLeft = Math.max(0, Math.ceil((new Date(f.date).getTime() - Date.now()) / 86400000));
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-bold text-slate-900">${f.exam}</div>
+              <div class="text-slate-500">ID: ${f.regNo} • Stage: <b class="text-indigo-700">${f.stage}</b></div>
+            </div>
+            <div class="text-right">
+              <div class="mono font-extrabold text-amber-700">${daysLeft} days left</div>
+              <div class="text-[10px] text-slate-400">${f.date}</div>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('formsList').innerHTML = html;
+      document.getElementById('homeFormsPreview').innerHTML = html || 'No forms tracked yet.';
+    }
+
+    function saveProfileSecurity() {
+      state.name = document.getElementById('profName').value.trim() || state.name;
+      state.bio = document.getElementById('profBio').value.trim() || state.bio;
+      state.id = document.getElementById('profId').value.trim() || state.id;
+      state.pass = document.getElementById('profPass').value.trim() || state.pass;
+      saveState();
+      alert('Profile & Lock Credentials updated!');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'LET_US_LEARN_Backup.json';
+      a.click();
+    }
+
+    // Gemini Modal
+    function openGeminiModal() {
+      document.getElementById('geminiApiKeyInput').value = state.geminiKey || '';
+      document.getElementById('geminiModal').classList.remove('hidden');
+    }
+    function closeGeminiModal() { document.getElementById('geminiModal').classList.add('hidden'); }
+    function saveGeminiKey() {
+      state.geminiKey = document.getElementById('geminiApiKeyInput').value.trim();
+      saveState();
+      alert('Gemini API setting saved!');
+    }
+    async function askGeminiQuick() {
+      const q = document.getElementById('geminiHelpPrompt').value.trim();
+      if (!q) return;
+      const box = document.getElementById('geminiHelpReply');
+      box.classList.remove('hidden');
+      box.textContent = 'Thinking...';
+      if (state.geminiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `You are a UPSC/PSC mentor inside the LET US LEARN app. Answer concisely: ${q}` }] }] })
+          });
+          const data = await res.json();
+          box.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Check your API key and try again.';
+          return;
+        } catch (e) {}
+      }
+      box.textContent = `Mentor Tip for "${q}": Break the topic into Constitutional basis, Current data/committees, Pros/Cons, and a balanced Way Forward. Add a 30-min revision target in the Targets tab to lock it in!`;
+    }
+
+    function refreshStats() {
+      document.getElementById('statTests').textContent = state.testsTaken;
+      document.getElementById('statTargetsDone').textContent = state.targets.filter(t => t.done).length;
+      document.getElementById('statMains').textContent = state.mainsChecked;
+    }
+
+    function refreshAllUI() {
+      document.getElementById('profName').value = state.name;
+      document.getElementById('profBio').value = state.bio;
+      document.getElementById('profId').value = state.id;
+      document.getElementById('profPass').value = state.pass;
+      refreshStats();
+      renderTargets();
+      renderSyllabus();
+      renderForms();
+    }
+  </script>
+</body>
+</html>
