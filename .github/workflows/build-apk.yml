@@ -1,4 +1,4 @@
-name: Build LET US LEARN APK
+name: Build LET US LEARN
 
 on:
   push:
