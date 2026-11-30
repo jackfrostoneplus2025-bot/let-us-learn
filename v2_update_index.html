@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LET US LEARN</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .ruled-paper {
+      background-image: linear-gradient(to bottom, transparent 27px, #cbd5e1 28px);
+      background-size: 100% 28px;
+      line-height: 28px;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(99, 102, 241, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    .mic-pulse { animation: pulseRing 1.6s infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white flex flex-col justify-between p-6 overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="icon-512.png" alt="LET US LEARN" class="w-9 h-9 rounded-xl border border-amber-400/40 object-cover" onerror="this.style.display='none'" />
+        <span class="font-extrabold tracking-wide text-sm text-amber-300">LET US LEARN</span>
+      </div>
+      <div id="lockClock" class="mono text-xs bg-white/10 px-3 py-1.5 rounded-full text-indigo-200 border border-white/10">00:00:00</div>
+    </div>
+
+    <div class="max-w-md w-full mx-auto my-auto py-6">
+      <div class="text-center mb-6">
+        <div class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-indigo-900/70 border-2 border-amber-400/50 flex items-center justify-center shadow-2xl overflow-hidden">
+          <img src="icon-512.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">LET US LEARN</h1>
+        <p class="text-xs text-indigo-200 mt-1">Command Center • Exam Vault • Google Drive Sync</p>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 shadow-2xl space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-indigo-200 mb-1.5">User ID</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3 text-indigo-300"><i class="fa-solid fa-id-card"></i></span>
+            <input id="loginId" type="text" placeholder="Enter User ID (e.g. 9832690012)" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/80 border border-indigo-400/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-indigo-200 mb-1.5">Password</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3 text-indigo-300"><i class="fa-solid fa-key"></i></span>
+            <input id="loginPass" type="password" placeholder="Enter Password" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-900/80 border border-indigo-400/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') unlockApp()" />
+            <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-sm">
+              <i id="passEyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-500/40 rounded-lg px-3 py-2"></p>
+
+        <button onclick="unlockApp()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-105 active:scale-[0.99] transition">
+          <i class="fa-solid fa-lock-open mr-2"></i>Unlock Workspace
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-white/15"></div>
+          <span class="flex-shrink mx-3 text-[11px] text-indigo-300 uppercase tracking-wider">or native sensor</span>
+          <div class="flex-grow border-t border-white/15"></div>
+        </div>
+
+        <button onclick="unlockFingerprint()" id="fpUnlockBtn" class="w-full py-2.5 rounded-xl bg-indigo-600/50 hover:bg-indigo-600/70 border border-indigo-400/40 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-fingerprint text-lg text-amber-300"></i>
+          <span>Unlock with Fingerprint</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-indigo-300/70">
+      Multi-User Vault • Native Biometric • Google Drive Ready
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden flex-1 flex flex-col max-w-4xl w-full mx-auto pb-24">
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-indigo-950 text-white px-4 py-3 shadow-md flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <img src="icon-512.png" alt="Logo" class="w-8 h-8 rounded-lg border border-amber-400/40 object-cover" onerror="this.style.display='none'" />
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-sm tracking-wide text-amber-300 leading-tight">LET US LEARN</h1>
+            <span id="activeRoleBadge" class="text-[9px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">OWNER</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-indigo-200">
+            <span id="activeUserLabel" class="font-semibold">Bibhabasu Mondal</span>
+            <span>•</span>
+            <span id="liveClockHeader" class="mono">00:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="switchTab('control')" class="px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center gap-1">
+          <i class="fa-solid fa-tower-broadcast"></i>
+          <span class="hidden sm:inline">Control</span>
+        </button>
+        <button onclick="openGeminiModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-800/90 hover:bg-indigo-700 border border-indigo-500/40 text-xs font-semibold flex items-center gap-1">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+        </button>
+        <button onclick="lockNow()" class="px-2.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-xs font-semibold flex items-center gap-1">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-4 space-y-5">
+
+      <!-- TAB 1: HOME DASHBOARD -->
+      <section id="tab-home" class="tab-panel space-y-4">
+        <div id="bioPromptBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="text-xs text-indigo-950">
+            <span class="font-bold block"><i class="fa-solid fa-fingerprint text-indigo-600 mr-1"></i>Native Fingerprint Sensor Ready</span>
+            <span class="text-indigo-700">Activate 1-touch Android fingerprint login for your account.</span>
+          </div>
+          <button onclick="enrollFingerprint()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">Enable</button>
+        </div>
+
+        <!-- Realtime Study Clock & Active Target Banner -->
+        <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Realtime Study Clock</span>
+            <span id="liveDateBadge" class="text-[11px] text-indigo-200"></span>
+          </div>
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <div id="bigLiveClock" class="mono text-2xl sm:text-3xl font-extrabold tracking-tight">00:00:00</div>
+              <p id="activeTargetSummary" class="text-xs text-indigo-200 mt-1">No active target running. Set a target below!</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-indigo-300">Focus Timer</div>
+              <div id="focusTimerDisplay" class="mono text-lg font-bold text-amber-300">00:00:00</div>
+              <button onclick="toggleFocusTimer()" id="focusTimerBtn" class="mt-1 px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">Start Focus</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-4 gap-2">
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 text-center shadow-sm">
+            <div id="statExams" class="text-lg font-extrabold text-indigo-700">0</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Exams</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 text-center shadow-sm">
+            <div id="statTargetsDone" class="text-lg font-extrabold text-emerald-600">0</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Targets</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 text-center shadow-sm">
+            <div id="statMains" class="text-lg font-extrabold text-amber-600">0</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Mains</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 text-center shadow-sm">
+            <div id="statUsers" class="text-lg font-extrabold text-purple-700">1</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Users</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Command &amp; Study Modules</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="switchTab('control')" class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white border border-indigo-700 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center mb-2"><i class="fa-solid fa-tower-broadcast"></i></div>
+              <div class="font-bold text-xs text-amber-300">Control Tower</div>
+              <div class="text-[11px] text-indigo-200">Users, Drive &amp; Master</div>
+            </button>
+            <button onclick="switchTab('profile')" class="bg-white hover:bg-indigo-50 border border-slate-200 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2"><i class="fa-solid fa-file-signature"></i></div>
+              <div class="font-bold text-xs text-slate-900">Manage Exams</div>
+              <div class="text-[11px] text-slate-500">Add, edit &amp; remove</div>
+            </button>
+            <button onclick="switchTab('mains')" class="bg-white hover:bg-amber-50 border border-slate-200 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-2"><i class="fa-solid fa-pen-nib"></i></div>
+              <div class="font-bold text-xs text-slate-900">Mains Copy</div>
+              <div class="text-[11px] text-slate-500">Check &amp; suggest</div>
+            </button>
+            <button onclick="switchTab('practice')" class="bg-white hover:bg-emerald-50 border border-slate-200 rounded-2xl p-3.5 text-left shadow-sm transition">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-file-circle-question"></i></div>
+              <div class="font-bold text-xs text-slate-900">Mock CBT</div>
+              <div class="text-[11px] text-slate-500">Timed practice</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Exam & Form Timeline with Direct Remove/Edit -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-calendar-check text-indigo-600 mr-1.5"></i>Tracked Exams &amp; Applications</h3>
+            <button onclick="switchTab('profile')" class="text-xs font-bold text-indigo-600">+ Add / Edit</button>
+          </div>
+          <div id="homeFormsPreview" class="space-y-2 text-xs text-slate-600"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONTROL TOWER (MASTER COMMAND + USERS + GOOGLE DRIVE) -->
+      <section id="tab-control" class="tab-panel hidden space-y-4">
+        <!-- Control Tower Header -->
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 shadow-lg border border-indigo-700/50">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] uppercase tracking-widest text-amber-300 font-extrabold">Master Command &amp; Monitoring</span>
+              <h2 class="text-lg font-extrabold text-white flex items-center gap-2 mt-0.5">
+                <i class="fa-solid fa-tower-broadcast text-amber-400"></i>Control Tower
+              </h2>
+            </div>
+            <span id="driveSyncBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">
+              <i class="fa-brands fa-google-drive mr-1"></i>Local + Drive Ready
+            </span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/10 text-center text-xs">
+            <div>
+              <div class="text-indigo-300 text-[10px]">ACTIVE USERS</div>
+              <div id="ctUserCount" class="font-extrabold text-base text-white">1</div>
+            </div>
+            <div>
+              <div class="text-indigo-300 text-[10px]">EXAM ENTRIES</div>
+              <div id="ctExamCount" class="font-extrabold text-base text-amber-300">0</div>
+            </div>
+            <div>
+              <div class="text-indigo-300 text-[10px]">BIOMETRIC</div>
+              <div id="ctBioStatus" class="font-extrabold text-base text-emerald-300">READY</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. GOOGLE WORKSPACE / GOOGLE DRIVE STORAGE SYNC -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900"><i class="fa-brands fa-google-drive text-indigo-600 mr-1.5"></i>Google Workspace &amp; Drive Storage</h3>
+            <button onclick="toggleGasHelper()" class="text-xs font-bold text-indigo-600 underline">Setup Script</button>
+          </div>
+          <p class="text-xs text-slate-600">All study materials, users, and exam entries belong to you. Save directly to your <b>Google Drive</b> app in 1 tap or connect your <b>Google Apps Script</b> URL for automatic cloud sync.</p>
+
+          <!-- Instant 1-Tap Save / Restore via Android Google Drive -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveToGoogleDriveApp()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-brands fa-google-drive"></i>Save to Google Drive
+            </button>
+            <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-up"></i>Restore from Drive
+              <input type="file" accept=".json" onchange="restoreFromJsonFile(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Optional Live Apps Script Cloud Sync -->
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <label class="block text-[11px] font-bold text-slate-700">Google Apps Script Web App URL (Auto-Sync to Google Drive Folder)</label>
+            <div class="flex gap-2">
+              <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <button onclick="saveGasUrl()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Connect</button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="syncPushToDrive()" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Push to Drive Cloud</button>
+              <button onclick="syncPullFromDrive()" class="flex-1 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold"><i class="fa-solid fa-cloud-arrow-down mr-1"></i>Pull from Drive Cloud</button>
+            </div>
+            <p id="gasSyncStatus" class="text-[11px] text-slate-500"></p>
+          </div>
+
+          <!-- Collapsible Google Apps Script Code -->
+          <div id="gasHelperBox" class="hidden bg-slate-900 text-slate-100 rounded-xl p-3 space-y-2 text-[11px]">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-amber-300">Google Apps Script Code (Paste at script.google.com)</span>
+              <button onclick="copyGasCode()" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[10px]">Copy Code</button>
+            </div>
+            <pre id="gasCodeBlock" class="overflow-x-auto text-[10px] leading-relaxed text-indigo-200">function doPost(e) {
+  var folderName = "LET_US_LEARN_Workspace";
+  var folders = DriveApp.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+  var fileName = "LET_US_LEARN_Vault.json";
+  var files = folder.getFilesByName(fileName);
+  var content = e.postData.contents;
+  if (files.hasNext()) { files.next().setContent(content); }
+  else { folder.createFile(fileName, content, MimeType.PLAIN_TEXT); }
+  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  var folders = DriveApp.getFoldersByName("LET_US_LEARN_Workspace");
+  if (!folders.hasNext()) return ContentService.createTextOutput("{}").setMimeType(ContentService.MimeType.JSON);
+  var files = folders.next().getFilesByName("LET_US_LEARN_Vault.json");
+  if (!files.hasNext()) return ContentService.createTextOutput("{}").setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(files.next().getBlob().getDataAsString()).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+
+        <!-- 2. MULTI-USER ACCESS CONTROL (ADD / SUSPEND / REMOVE USERS) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900"><i class="fa-solid fa-users-gear text-indigo-600 mr-1.5"></i>User Management (Your Materials, Controlled Access)</h3>
+          </div>
+          <p class="text-xs text-slate-600">Add team members or students with their own login ID &amp; password. You retain full Owner control to suspend or remove any user anytime.</p>
+
+          <div id="addUserFormBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <input id="newUserName" type="text" placeholder="Full Name (e.g. Rahul Das)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            <input id="newUserId" type="text" placeholder="Login ID (e.g. mobile or username)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            <input id="newUserPass" type="text" placeholder="Password" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            <select id="newUserRole" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold">
+              <option value="Student">Student / Aspirant (View &amp; Practice)</option>
+              <option value="Co-Admin">Co-Admin (Can Add Content)</option>
+            </select>
+            <button onclick="addUserAccount()" class="sm:col-span-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
+              <i class="fa-solid fa-user-plus mr-1"></i>Add User to App
+            </button>
+          </div>
+
+          <div id="usersListContainer" class="space-y-2"></div>
+        </div>
+
+        <!-- 3. MASTER EXAM & CONTENT CONTROL (ADD / REMOVE ANY EXAM ENTRY) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-sm text-slate-900"><i class="fa-solid fa-sliders text-indigo-600 mr-1.5"></i>Master Exam Registry &amp; Quick Delete</h3>
+          <p class="text-xs text-slate-600">Add or permanently remove any Exam Name or Application entry from one place.</p>
+          <div class="flex gap-2">
+            <input id="ctQuickExamName" type="text" placeholder="New Exam Name (e.g. WBCS, SSC CGL, UPSC)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <button onclick="quickAddExamFromControl()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">+ Add Exam</button>
+          </div>
+          <div id="ctMasterExamsList" class="space-y-2"></div>
+        </div>
+
+        <!-- 4. ACTIVITY & AUDIT LOG -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900"><i class="fa-solid fa-clock-rotate-left text-indigo-600 mr-1.5"></i>Control Tower Audit Log</h3>
+            <button onclick="clearAuditLogs()" class="text-[11px] font-bold text-rose-600">Clear Log</button>
+          </div>
+          <div id="auditLogList" class="max-h-40 overflow-y-auto space-y-1.5 text-[11px] text-slate-600"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REALTIME TARGETS -->
+      <section id="tab-targets" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-bullseye text-indigo-600 mr-1.5"></i>Set Realtime Study Target</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="targetTitle" type="text" placeholder="Target (e.g. Laxmikanth Parliament Ch. 22)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <select id="targetCat" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Deadline Date &amp; Time</label>
+              <input id="targetDeadline" type="datetime-local" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Planned Duration (Minutes)</label>
+              <input id="targetMins" type="number" value="60" min="5" max="720" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <button onclick="addTarget()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+            <i class="fa-solid fa-plus mr-1"></i>Add Target to Live Clock
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Active &amp; Queued Targets</h3>
+            <span id="targetQueueCount" class="text-xs font-bold text-indigo-600">0 Active</span>
+          </div>
+          <div id="targetsList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SYLLABUS MANAGER -->
+      <section id="tab-syllabus" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-sitemap text-indigo-600 mr-1.5"></i>Syllabus &amp; Book Vault</h2>
+            <div class="flex gap-1.5">
+              <button onclick="loadSyllabusPreset('UPSC')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">+ UPSC</button>
+              <button onclick="loadSyllabusPreset('SSC')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">+ SSC/RRB</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="sylPaper" type="text" placeholder="Paper / Subject (e.g. GS-II Polity)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="sylTopic" type="text" placeholder="Topic / Book Chapter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <button onclick="addSyllabusTopic()" class="py-2 px-4 rounded-xl bg-indigo-600 text-white font-bold text-sm">Add Topic</button>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Upload Syllabus / Book PDF or Photo</label>
+            <input type="file" accept=".pdf,.txt,image/*" onchange="handleSyllabusUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold" />
+          </div>
+        </div>
+
+        <div id="syllabusList" class="space-y-2"></div>
+      </section>
+
+      <!-- TAB 5: MAINS ANSWER COPY CHECKING -->
+      <section id="tab-mains" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-pen-nib text-amber-600 mr-1.5"></i>Mains Answer Copy Checker</h2>
+            <button onclick="loadSampleMains()" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">Load Sample</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="mainsPaper" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="GS-I (History, Society, Geography)">GS-I (History/Geo)</option>
+              <option value="GS-II (Polity, Governance, IR)">GS-II (Polity/IR)</option>
+              <option value="GS-III (Economy, SciTech, Env)">GS-III (Economy/Env)</option>
+              <option value="GS-IV (Ethics & Case Study)">GS-IV (Ethics)</option>
+              <option value="Essay / State PSC">Essay / State PSC</option>
+            </select>
+            <select id="mainsMarks" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="10">10 Marks (150 Words)</option>
+              <option value="15" selected>15 Marks (250 Words)</option>
+              <option value="20">20 Marks (300 Words)</option>
+            </select>
+          </div>
+
+          <textarea id="mainsQuestion" rows="2" placeholder="Enter Mains Question..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-slate-700">Write Answer or Upload Copy Photo/PDF</span>
+              <span id="mainsWordCount" class="mono text-xs text-indigo-600 font-bold">0 words</span>
+            </div>
+            <textarea id="mainsAnswerText" rows="6" oninput="updateMainsWordCount()" placeholder="Write your structured answer here..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm ruled-paper"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
+            <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer text-center">
+              <i class="fa-solid fa-camera mr-1"></i>Upload Copy (Photo/PDF)
+              <input type="file" accept="image/*,.pdf" multiple onchange="handleMainsFileUpload(event)" class="hidden" />
+            </label>
+            <button onclick="evaluateMainsCopy()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-800 text-white font-extrabold text-sm shadow">
+              <i class="fa-solid fa-spell-check mr-1.5"></i>Check Copy &amp; Suggest
+            </button>
+          </div>
+          <p id="mainsUploadStatus" class="hidden text-xs text-emerald-700 font-semibold"></p>
+        </div>
+
+        <div id="mainsResultBox" class="hidden bg-white border-2 border-indigo-200 rounded-2xl p-4 shadow-md space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[11px] uppercase font-bold tracking-wider text-indigo-600">Examiner Suggestive Box</span>
+              <h3 class="font-extrabold text-lg text-slate-900">Evaluation Report</h3>
+            </div>
+            <div class="text-right">
+              <div id="mainsScoreBadge" class="mono text-2xl font-extrabold text-indigo-700">0 / 15</div>
+              <div class="text-[11px] text-slate-500">Estimated Score</div>
+            </div>
+          </div>
+          <div id="mainsRubricBars" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+            <h4 class="font-extrabold text-xs text-emerald-900 uppercase mb-1">Strengths</h4>
+            <ul id="mainsStrengthsList" class="list-disc pl-4 space-y-1 text-xs text-emerald-950"></ul>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+            <h4 class="font-extrabold text-xs text-amber-900 uppercase mb-1">Improvement Areas</h4>
+            <div id="mainsImprovementsList" class="space-y-2 text-xs text-amber-950"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PRACTICE CBT -->
+      <section id="tab-practice" class="tab-panel hidden space-y-4">
+        <div id="testSetupCard" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-file-circle-question text-emerald-600 mr-1.5"></i>CBT Mock Test Generator</h2>
+            <button onclick="startSampleUPSCQuiz()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Start Demo</button>
+          </div>
+          <input id="quizTopicInput" type="text" placeholder="Topic (e.g. Fundamental Rights, Budget 2026)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <textarea id="rawQuestionsInput" rows="3" placeholder="Or paste raw questions here..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 cursor-pointer text-center">
+              <i class="fa-solid fa-upload mr-1"></i>Upload Question Paper
+              <input type="file" accept=".pdf,.txt,image/*" onchange="handleQuestionPaperUpload(event)" class="hidden" />
+            </label>
+            <button onclick="generateCustomCBT()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm">
+              Generate &amp; Start CBT
+            </button>
+          </div>
+        </div>
+
+        <div id="cbtEngineCard" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-md space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <span id="cbtProgressLabel" class="text-xs font-extrabold text-indigo-700">Question 1</span>
+            <span id="cbtTimer" class="mono text-sm font-extrabold bg-rose-50 text-rose-700 px-3 py-1 rounded-lg border border-rose-200">10:00</span>
+          </div>
+          <div id="cbtQuestionText" class="font-bold text-sm text-slate-900 leading-relaxed"></div>
+          <div id="cbtOptionsList" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-2">
+            <button onclick="prevCBTQ()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Previous</button>
+            <button onclick="nextCBTQ()" id="cbtNextBtn" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save &amp; Next</button>
+          </div>
+        </div>
+
+        <div id="cbtResultCard" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-md space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900">Test Scorecard</h3>
+          <div id="cbtScoreSummary" class="p-3.5 rounded-xl bg-indigo-50 text-indigo-950 font-bold text-sm"></div>
+          <div id="cbtReviewList" class="space-y-2.5 text-xs"></div>
+          <button onclick="resetCBT()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">Back to Test Generator</button>
+        </div>
+      </section>
+
+      <!-- TAB 7: EXAMS MANAGER & PROFILE -->
+      <section id="tab-profile" class="tab-panel hidden space-y-4">
+        <!-- Exam Name & Application Manager (Add / Edit / Remove) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-file-signature text-indigo-600 mr-1.5"></i>Manage Exams &amp; Applications</h2>
+            <span class="text-[11px] font-bold text-slate-500">Add / Edit / Delete</span>
+          </div>
+          <input type="hidden" id="editFormId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="formExamName" type="text" placeholder="Exam Name (e.g. UPSC CSE / SSC CGL / RRB)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="formRegNo" type="text" placeholder="Registration / Roll No." class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Exam Date</label>
+              <input id="formExamDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Stage</label>
+              <select id="formStage" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option>Applied</option>
+                <option>Admit Card Out</option>
+                <option>Prelims Scheduled</option>
+                <option>Mains Scheduled</option>
+                <option>Interview</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="saveExamForm()" id="saveExamBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">+ Add Exam Entry</button>
+            <button onclick="cancelEditExam()" id="cancelEditExamBtn" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-sm">Cancel</button>
+          </div>
+          <div id="formsList" class="space-y-2 pt-1"></div>
+        </div>
+
+        <!-- Profile & Biometric Security -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-user-shield text-indigo-600 mr-1.5"></i>My Account &amp; Fingerprint Lock</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Display Name</label>
+              <input id="profName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Optional / Notes</label>
+              <input id="profBio" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Login ID</label>
+              <input id="profId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Login Password</label>
+              <input id="profPass" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="saveProfileSecurity()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Save Credentials</button>
+            <button onclick="enrollFingerprint()" class="px-4 py-2 rounded-xl bg-indigo-100 text-indigo-800 text-xs font-bold"><i class="fa-solid fa-fingerprint mr-1"></i>Enable Fingerprint</button>
+            <button onclick="saveToGoogleDriveApp()" class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>Backup to Drive</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex justify-around items-center shadow-lg">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center text-[10px] font-bold text-indigo-600 px-1.5 py-1">
+        <i class="fa-solid fa-house text-base mb-0.5"></i><span>Home</span>
+      </button>
+      <button onclick="switchTab('control')" data-tab="control" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-1.5 py-1">
+        <i class="fa-solid fa-tower-broadcast text-base mb-0.5"></i><span>Control</span>
+      </button>
+      <button onclick="switchTab('targets')" data-tab="targets" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-1.5 py-1">
+        <i class="fa-solid fa-bullseye text-base mb-0.5"></i><span>Targets</span>
+      </button>
+      <button onclick="switchTab('syllabus')" data-tab="syllabus" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-1.5 py-1">
+        <i class="fa-solid fa-book text-base mb-0.5"></i><span>Syllabus</span>
+      </button>
+      <button onclick="switchTab('mains')" data-tab="mains" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-1.5 py-1">
+        <i class="fa-solid fa-pen-nib text-base mb-0.5"></i><span>Mains</span>
+      </button>
+      <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-1.5 py-1">
+        <i class="fa-solid fa-list-check text-base mb-0.5"></i><span>Tests</span>
+      </button>
+      <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center text-[10px] font-semibold text-slate-500 px-1.5 py-1">
+        <i class="fa-solid fa-file-signature text-base mb-0.5"></i><span>Exams/Me</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- GEMINI AI HUB MODAL -->
+  <div id="geminiModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-1.5"></i>Google Gemini AI Hub</h3>
+        <button onclick="closeGeminiModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <input id="geminiApiKeyInput" type="password" placeholder="Optional: AIzaSy... (Google AI Studio Key)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+      <button onclick="saveGeminiKey()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Save Gemini Key</button>
+      <div class="border-t border-slate-100 pt-2.5 space-y-2">
+        <div class="flex gap-2">
+          <input id="geminiHelpPrompt" type="text" placeholder="Ask any exam doubt..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <button onclick="askGeminiQuick()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Ask</button>
+        </div>
+        <div id="geminiHelpReply" class="hidden bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs text-slate-800 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'let_us_learn_state_v2';
+    const defaultState = {
+      users: [
+        {
+          id: '9832690012',
+          pass: 'GJAPM3201C',
+          name: 'Bibhabasu Mondal',
+          role: 'Owner',
+          bio: 'Owner & Chief Administrator',
+          active: true,
+          bioEnabled: true
+        }
+      ],
+      lastBioUserId: '9832690012',
+      gasUrl: '',
+      geminiKey: '',
+      testsTaken: 0,
+      mainsChecked: 0,
+      targets: [
+        { id: 1, title: 'Polity: Fundamental Rights Revision', cat: 'UPSC CSE', deadline: Date.now() + 7200000, mins: 60, done: false }
+      ],
+      syllabus: [
+        { id: 101, paper: 'GS-II Polity', topic: 'Constitutional Framework & Fundamental Rights', status: 'In Progress' },
+        { id: 102, paper: 'GS-III Economy', topic: 'Monetary Policy, RBI & Inclusive Growth', status: 'Not Started' }
+      ],
+      forms: [
+        { id: 201, exam: 'UPSC Civil Services Prelims', regNo: 'UPSC-2026-REG', date: '2026-05-24', stage: 'Applied' }
+      ],
+      auditLogs: [
+        { time: new Date().toLocaleString('en-IN'), msg: 'Control Tower initialized with Owner vault.' }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
+    if (!state.users || !state.users.length) state.users = defaultState.users;
+    if (!state.auditLogs) state.auditLogs = [];
+    let currentUser = state.users[0];
+
+    function logAudit(msg) {
+      state.auditLogs.unshift({ time: new Date().toLocaleTimeString('en-IN'), msg });
+      if (state.auditLogs.length > 50) state.auditLogs.pop();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (state.gasUrl) {
+        fetch(state.gasUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(state) }).catch(() => {});
+      }
+    }
+
+    // Live Clocks
+    let focusSeconds = 0, focusRunning = false;
+    setInterval(() => {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', { hour12: false });
+      document.getElementById('lockClock').textContent = timeStr;
+      document.getElementById('liveClockHeader').textContent = timeStr;
+      document.getElementById('bigLiveClock').textContent = timeStr;
+      document.getElementById('liveDateBadge').textContent = now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      if (focusRunning) {
+        focusSeconds++;
+        const h = String(Math.floor(focusSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((focusSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(focusSeconds % 60).padStart(2, '0');
+        document.getElementById('focusTimerDisplay').textContent = `${h}:${m}:${s}`;
+      }
+      renderTargets();
+    }, 1000);
+
+    function toggleFocusTimer() {
+      focusRunning = !focusRunning;
+      document.getElementById('focusTimerBtn').textContent = focusRunning ? 'Pause Focus' : 'Start Focus';
+    }
+
+    // Authentication & Native Android BiometricPrompt
+    function togglePassVisibility() {
+      const inp = document.getElementById('loginPass');
+      const icon = document.getElementById('passEyeIcon');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      icon.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    }
+
+    function completeLogin(user) {
+      currentUser = user;
+      state.lastBioUserId = user.id;
+      logAudit(`${user.name} (${user.role}) unlocked workspace.`);
+      saveState();
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('activeUserLabel').textContent = user.name;
+      document.getElementById('activeRoleBadge').textContent = user.role.toUpperCase();
+      document.getElementById('addUserFormBox').classList.toggle('hidden', user.role !== 'Owner');
+      if (!user.bioEnabled) document.getElementById('bioPromptBanner').classList.remove('hidden');
+      else document.getElementById('bioPromptBanner').classList.add('hidden');
+      refreshAllUI();
+    }
+
+    function unlockApp() {
+      const uid = document.getElementById('loginId').value.trim();
+      const pwd = document.getElementById('loginPass').value.trim();
+      const err = document.getElementById('loginError');
+      const found = state.users.find(u => u.id === uid && u.pass === pwd);
+      if (!found) {
+        err.textContent = 'Invalid User ID or Password.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!found.active) {
+        err.textContent = 'Access suspended by Owner. Contact Administrator.';
+        err.classList.remove('hidden');
+        return;
+      }
+      completeLogin(found);
+    }
+
+    function unlockFingerprint() {
+      const err = document.getElementById('loginError');
+      const targetUser = state.users.find(u => u.id === state.lastBioUserId && u.active) || state.users[0];
+      if (!targetUser || !targetUser.bioEnabled) {
+        err.textContent = 'Sign in with ID & Password once to enable Fingerprint Lock.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (window.AndroidNative && typeof window.AndroidNative.authenticateBiometric === 'function') {
+        window.AndroidNative.authenticateBiometric();
+      } else {
+        err.textContent = 'Native biometric bridge not detected in browser mode. Use ID & Password.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    window.onNativeBiometricResult = function(success, message) {
+      const err = document.getElementById('loginError');
+      if (success) {
+        const targetUser = state.users.find(u => u.id === state.lastBioUserId && u.active) || state.users[0];
+        completeLogin(targetUser);
+      } else {
+        err.textContent = 'Fingerprint not verified: ' + (message || 'Try again or use Password.');
+        err.classList.remove('hidden');
+      }
+    };
+
+    function enrollFingerprint() {
+      currentUser.bioEnabled = true;
+      state.lastBioUserId = currentUser.id;
+      logAudit(`Fingerprint biometric enabled for ${currentUser.name}.`);
+      saveState();
+      document.getElementById('bioPromptBanner').classList.add('hidden');
+      refreshControlTower();
+      alert('Native Android Fingerprint Unlock activated for ' + currentUser.name + '!');
+    }
+
+    function lockNow() {
+      document.getElementById('loginId').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('text-indigo-600', b.dataset.tab === tabName);
+        b.classList.toggle('font-bold', b.dataset.tab === tabName);
+        b.classList.toggle('text-slate-500', b.dataset.tab !== tabName);
+      });
+      if (tabName === 'control') refreshControlTower();
+    }
+
+    // Exam Name & Application Manager (Add / Edit / Delete)
+    function saveExamForm() {
+      const exam = document.getElementById('formExamName').value.trim();
+      if (!exam) { alert('Please enter an Exam Name.'); return; }
+      const regNo = document.getElementById('formRegNo').value.trim() || 'N/A';
+      const date = document.getElementById('formExamDate').value || '2026-12-31';
+      const stage = document.getElementById('formStage').value;
+      const editId = document.getElementById('editFormId').value;
+
+      if (editId) {
+        const idx = state.forms.findIndex(f => String(f.id) === String(editId));
+        if (idx !== -1) {
+          state.forms[idx] = { ...state.forms[idx], exam, regNo, date, stage };
+          logAudit(`Updated exam entry: ${exam}`);
+        }
+      } else {
+        state.forms.unshift({ id: Date.now(), exam, regNo, date, stage });
+        logAudit(`Added exam entry: ${exam}`);
+      }
+      cancelEditExam();
+      saveState();
+      renderForms();
+      refreshStats();
+    }
+
+    function editExamForm(id) {
+      const item = state.forms.find(f => f.id === id);
+      if (!item) return;
+      document.getElementById('editFormId').value = item.id;
+      document.getElementById('formExamName').value = item.exam;
+      document.getElementById('formRegNo').value = item.regNo === 'N/A' ? '' : item.regNo;
+      document.getElementById('formExamDate').value = item.date;
+      document.getElementById('formStage').value = item.stage;
+      document.getElementById('saveExamBtn').textContent = 'Update Exam Entry';
+      document.getElementById('cancelEditExamBtn').classList.remove('hidden');
+      switchTab('profile');
+    }
+
+    function cancelEditExam() {
+      document.getElementById('editFormId').value = '';
+      document.getElementById('formExamName').value = '';
+      document.getElementById('formRegNo').value = '';
+      document.getElementById('formExamDate').value = '';
+      document.getElementById('saveExamBtn').textContent = '+ Add Exam Entry';
+      document.getElementById('cancelEditExamBtn').classList.add('hidden');
+    }
+
+    function deleteExamForm(id) {
+      const item = state.forms.find(f => f.id === id);
+      if (!item) return;
+      state.forms = state.forms.filter(f => f.id !== id);
+      logAudit(`Removed exam entry: ${item.exam}`);
+      saveState();
+      renderForms();
+      refreshStats();
+    }
+
+    function quickAddExamFromControl() {
+      const inp = document.getElementById('ctQuickExamName');
+      const name = inp.value.trim();
+      if (!name) return;
+      state.forms.unshift({ id: Date.now(), exam: name, regNo: 'MASTER', date: '2026-12-31', stage: 'Active' });
+      inp.value = '';
+      logAudit(`Control Tower added exam: ${name}`);
+      saveState();
+      renderForms();
+      refreshStats();
+    }
+
+    function renderForms() {
+      const catSel = document.getElementById('targetCat');
+      if (catSel) {
+        const examNames = [...new Set([...state.forms.map(f => f.exam), 'UPSC CSE', 'State PSC', 'SSC CGL', 'IBPS / RRB', 'Revision'])];
+        catSel.innerHTML = examNames.map(n => `<option value="${n}">${n}</option>`).join('');
+      }
+
+      const cardHtml = (f) => {
+        const daysLeft = Math.max(0, Math.ceil((new Date(f.date).getTime() - Date.now()) / 86400000));
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2 text-xs bg-white">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">${f.exam}</div>
+              <div class="text-slate-500">ID: ${f.regNo} • <b class="text-indigo-700">${f.stage}</b> • ${daysLeft}d left</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="editExamForm(${f.id})" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteExamForm(${f.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold" title="Remove"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>`;
+      };
+
+      const html = state.forms.length ? state.forms.map(cardHtml).join('') : '<div class="text-xs text-slate-400 py-2">No exam entries yet. Add one above.</div>';
+      document.getElementById('formsList').innerHTML = html;
+      document.getElementById('homeFormsPreview').innerHTML = html;
+      const ctList = document.getElementById('ctMasterExamsList');
+      if (ctList) ctList.innerHTML = html;
+    }
+
+    // Control Tower: Multi-User Management
+    function addUserAccount() {
+      if (currentUser.role !== 'Owner') { alert('Only the Owner can add users.'); return; }
+      const name = document.getElementById('newUserName').value.trim();
+      const id = document.getElementById('newUserId').value.trim();
+      const pass = document.getElementById('newUserPass').value.trim();
+      const role = document.getElementById('newUserRole').value;
+      if (!name || !id || !pass) { alert('Enter Name, Login ID, and Password for the new user.'); return; }
+      if (state.users.some(u => u.id === id)) { alert('A user with this Login ID already exists.'); return; }
+
+      state.users.push({ id, pass, name, role, bio: `${role} Account`, active: true, bioEnabled: false });
+      document.getElementById('newUserName').value = '';
+      document.getElementById('newUserId').value = '';
+      document.getElementById('newUserPass').value = '';
+      logAudit(`Owner added user: ${name} (${id}) as ${role}.`);
+      saveState();
+      refreshControlTower();
+      refreshStats();
+    }
+
+    function toggleUserStatus(uid) {
+      if (currentUser.role !== 'Owner') return;
+      const u = state.users.find(x => x.id === uid);
+      if (!u || u.role === 'Owner') return;
+      u.active = !u.active;
+      logAudit(`${u.active ? 'Activated' : 'Suspended'} user ${u.name} (${u.id}).`);
+      saveState();
+      refreshControlTower();
+    }
+
+    function deleteUserAccount(uid) {
+      if (currentUser.role !== 'Owner') return;
+      const u = state.users.find(x => x.id === uid);
+      if (!u || u.role === 'Owner') return;
+      state.users = state.users.filter(x => x.id !== uid);
+      logAudit(`Removed user ${u.name} (${u.id}).`);
+      saveState();
+      refreshControlTower();
+      refreshStats();
+    }
+
+    // Google Drive & Workspace Sync
+    function toggleGasHelper() {
+      document.getElementById('gasHelperBox').classList.toggle('hidden');
+    }
+
+    function copyGasCode() {
+      const code = document.getElementById('gasCodeBlock').textContent;
+      navigator.clipboard.writeText(code).then(() => alert('Google Apps Script code copied! Paste it at script.google.com and deploy as Web App.'));
+    }
+
+    function saveGasUrl() {
+      state.gasUrl = document.getElementById('gasUrlInput').value.trim();
+      logAudit('Updated Google Drive Apps Script endpoint.');
+      saveState();
+      document.getElementById('gasSyncStatus').textContent = state.gasUrl ? 'Connected to Google Drive Web App!' : 'Disconnected.';
+    }
+
+    async function syncPushToDrive() {
+      if (!state.gasUrl) {
+        saveToGoogleDriveApp();
+        return;
+      }
+      const st = document.getElementById('gasSyncStatus');
+      st.textContent = 'Pushing vault to Google Drive...';
+      try {
+        await fetch(state.gasUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(state) });
+        logAudit('Pushed complete workspace vault to Google Drive.');
+        st.textContent = 'Synced to Google Drive at ' + new Date().toLocaleTimeString('en-IN');
+      } catch (e) {
+        st.textContent = 'Sync error. Check your Apps Script Web App URL.';
+      }
+    }
+
+    async function syncPullFromDrive() {
+      if (!state.gasUrl) { alert('Paste your Google Apps Script URL first, or use "Restore from Drive".'); return; }
+      const st = document.getElementById('gasSyncStatus');
+      st.textContent = 'Fetching vault from Google Drive...';
+      try {
+        const res = await fetch(state.gasUrl);
+        const remote = await res.json();
+        if (remote && remote.users) {
+          state = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          logAudit('Restored workspace vault from Google Drive.');
+          refreshAllUI();
+          refreshControlTower();
+          st.textContent = 'Restored from Google Drive at ' + new Date().toLocaleTimeString('en-IN');
+        } else {
+          st.textContent = 'No backup found in Google Drive yet. Tap "Push to Drive Cloud" first.';
+        }
+      } catch (e) {
+        st.textContent = 'Could not fetch from Drive URL. Ensure Web App access is set to "Anyone".';
+      }
+    }
+
+    function saveToGoogleDriveApp() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const fileName = `LET_US_LEARN_Drive_Vault_${new Date().toISOString().slice(0,10)}.json`;
+      logAudit('Exported workspace vault to Google Drive.');
+      if (window.AndroidNative && typeof window.AndroidNative.shareBackupJson === 'function') {
+        window.AndroidNative.shareBackupJson(jsonStr, fileName);
+      } else {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        a.click();
+      }
+    }
+
+    function restoreFromJsonFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.users) {
+            state = parsed;
+            saveState();
+            refreshAllUI();
+            refreshControlTower();
+            alert('Workspace restored from Google Drive backup!');
+          }
+        } catch (err) {
+          alert('Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAuditLogs() {
+      state.auditLogs = [];
+      saveState();
+      refreshControlTower();
+    }
+
+    function refreshControlTower() {
+      document.getElementById('ctUserCount').textContent = state.users.length;
+      document.getElementById('ctExamCount').textContent = state.forms.length;
+      document.getElementById('ctBioStatus').textContent = currentUser.bioEnabled ? 'ACTIVE' : 'OFF';
+      document.getElementById('gasUrlInput').value = state.gasUrl || '';
+
+      document.getElementById('usersListContainer').innerHTML = state.users.map(u => `
+        <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2 text-xs bg-slate-50/70">
+          <div>
+            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+              <span>${u.name}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${u.role === 'Owner' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'} font-extrabold">${u.role}</span>
+              ${!u.active ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">Suspended</span>' : ''}
+            </div>
+            <div class="text-slate-500 mono text-[11px] mt-0.5">ID: ${u.id} • Pass: ${currentUser.role === 'Owner' ? u.pass : '••••••'}</div>
+          </div>
+          ${u.role === 'Owner' ? '<span class="text-[11px] font-bold text-emerald-700">Master</span>' : `
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleUserStatus('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold">${u.active ? 'Pause' : 'Enable'}</button>
+              <button onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          `}
+        </div>
+      `).join('');
+
+      document.getElementById('auditLogList').innerHTML = state.auditLogs.map(l => `
+        <div class="border-b border-slate-100 pb-1 flex justify-between gap-2">
+          <span>${l.msg}</span>
+          <span class="mono text-[10px] text-slate-400 shrink-0">${l.time}</span>
+        </div>
+      `).join('') || '<div>No logs yet.</div>';
+    }
+
+    // Targets (Add / Complete / Delete)
+    function addTarget() {
+      const title = document.getElementById('targetTitle').value.trim();
+      if (!title) return;
+      const cat = document.getElementById('targetCat').value || 'UPSC CSE';
+      const dlVal = document.getElementById('targetDeadline').value;
+      const mins = parseInt(document.getElementById('targetMins').value || '60', 10);
+      const deadline = dlVal ? new Date(dlVal).getTime() : Date.now() + mins * 60000;
+      state.targets.unshift({ id: Date.now(), title, cat, deadline, mins, done: false });
+      document.getElementById('targetTitle').value = '';
+      saveState();
+      renderTargets();
+      refreshStats();
+    }
+
+    function completeTarget(id) {
+      const t = state.targets.find(x => x.id === id);
+      if (t) t.done = true;
+      saveState();
+      renderTargets();
+      refreshStats();
+    }
+
+    function deleteTarget(id) {
+      state.targets = state.targets.filter(x => x.id !== id);
+      saveState();
+      renderTargets();
+      refreshStats();
+    }
+
+    function renderTargets() {
+      const active = state.targets.filter(t => !t.done);
+      document.getElementById('targetQueueCount').textContent = `${active.length} Active`;
+      const summary = document.getElementById('activeTargetSummary');
+      summary.textContent = active.length > 0 ? `Next Target: ${active[0].title} (${active[0].cat})` : 'All targets completed!';
+      const list = document.getElementById('targetsList');
+      if (!list) return;
+      list.innerHTML = state.targets.map(t => {
+        const diff = Math.max(0, Math.floor((t.deadline - Date.now()) / 1000));
+        const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+        const s = String(diff % 60).padStart(2, '0');
+        return `
+          <div class="bg-white border ${t.done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${t.cat}</span>
+              <div class="font-bold text-sm mt-1 truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-900'}">${t.title}</div>
+              <div class="mono text-xs ${t.done ? 'text-emerald-600' : 'text-rose-600'} font-bold mt-0.5">
+                ${t.done ? 'Completed' : `${h}h ${m}m ${s}s remaining`}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${t.done ? '<i class="fa-solid fa-circle-check text-emerald-600 text-lg mr-1"></i>' : `<button onclick="completeTarget(${t.id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Done</button>`}
+              <button onclick="deleteTarget(${t.id})" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Syllabus (Add / Cycle / Delete)
+    function addSyllabusTopic() {
+      const paper = document.getElementById('sylPaper').value.trim() || 'General Studies';
+      const topic = document.getElementById('sylTopic').value.trim();
+      if (!topic) return;
+      state.syllabus.unshift({ id: Date.now(), paper, topic, status: 'Not Started' });
+      document.getElementById('sylTopic').value = '';
+      saveState();
+      renderSyllabus();
+    }
+
+    function loadSyllabusPreset(type) {
+      const presets = type === 'UPSC'
+        ? [
+            { id: Date.now()+1, paper: 'GS-I History', topic: 'Indian National Movement & Post-Independence', status: 'Not Started' },
+            { id: Date.now()+2, paper: 'GS-II Governance', topic: 'Separation of Powers, Parliament & Judiciary', status: 'Not Started' }
+          ]
+        : [
+            { id: Date.now()+1, paper: 'Quant & DI', topic: 'Percentage, Ratio, Profit-Loss & DI', status: 'Not Started' }
+          ];
+      state.syllabus = [...presets, ...state.syllabus];
+      saveState();
+      renderSyllabus();
+    }
+
+    function cycleSyllabusStatus(id) {
+      const order = ['Not Started', 'In Progress', 'Completed', 'Revised'];
+      const item = state.syllabus.find(x => x.id === id);
+      if (item) item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState();
+      renderSyllabus();
+    }
+
+    function deleteSyllabusTopic(id) {
+      state.syllabus = state.syllabus.filter(x => x.id !== id);
+      saveState();
+      renderSyllabus();
+    }
+
+    function renderSyllabus() {
+      document.getElementById('syllabusList').innerHTML = state.syllabus.map(s => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-indigo-600">${s.paper}</div>
+            <div class="font-bold text-sm text-slate-900 truncate">${s.topic}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="cycleSyllabusStatus(${s.id})" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-800">${s.status}</button>
+            <button onclick="deleteSyllabusTopic(${s.id})" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleSyllabusUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.syllabus.unshift({ id: Date.now(), paper: 'Uploaded Material', topic: `${file.name}`, status: 'Not Started' });
+      saveState();
+      renderSyllabus();
+    }
+
+    // Mains Copy Evaluation
+    function updateMainsWordCount() {
+      const txt = document.getElementById('mainsAnswerText').value.trim();
+      document.getElementById('mainsWordCount').textContent = `${txt ? txt.split(/\s+/).length : 0} words`;
+    }
+
+    function loadSampleMains() {
+      document.getElementById('mainsQuestion').value = 'Discuss the role of Parliamentary Committees in ensuring executive accountability in India. (15 Marks)';
+      document.getElementById('mainsAnswerText').value = 'Parliamentary Committees act as mini-legislatures scrutinizing budgets and bills.\n\n1. Public Accounts Committee (PAC) examines CAG audit reports.\n2. Department-Related Standing Committees (DRSCs) review bills in detail.\n\nReforms: Mandatory bill referral and dedicated research staff.';
+      updateMainsWordCount();
+    }
+
+    function handleMainsFileUpload(e) {
+      const files = e.target.files;
+      if (!files.length) return;
+      const st = document.getElementById('mainsUploadStatus');
+      st.textContent = `Attached: ${Array.from(files).map(f=>f.name).join(', ')}`;
+      st.classList.remove('hidden');
+      if (!document.getElementById('mainsAnswerText').value.trim()) {
+        document.getElementById('mainsAnswerText').value = `[Copy Uploaded: ${files[0].name}] Structured response covering constitutional mandate and reforms.`;
+        updateMainsWordCount();
+      }
+    }
+
+    function evaluateMainsCopy() {
+      const q = document.getElementById('mainsQuestion').value.trim();
+      const ans = document.getElementById('mainsAnswerText').value.trim();
+      const maxMarks = parseInt(document.getElementById('mainsMarks').value, 10);
+      if (!q || !ans) { alert('Enter both Question and Answer.'); return; }
+      const words = ans.split(/\s+/).length;
+      const hasConst = /(article|constitution|committee|cag|supreme court|commission|act)/i.test(ans);
+      const score = Math.min(maxMarks - 2, Math.max(5, Math.round(maxMarks * (0.48 + (words > 60 ? 0.12 : 0.05) + (hasConst ? 0.08 : 0)))));
+      state.mainsChecked++;
+      saveState();
+      refreshStats();
+
+      document.getElementById('mainsScoreBadge').textContent = `${score} / ${maxMarks}`;
+      document.getElementById('mainsRubricBars').innerHTML = [
+        ['Introduction', '7.5/10'], ['Core Demand', '7/10'], ['Structure', '8/10'], ['Constitutional Citations', hasConst ? '7.5/10' : '5.5/10']
+      ].map(([k, v]) => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex justify-between"><span class="font-semibold">${k}</span><span class="mono font-bold text-indigo-700">${v}</span></div>`).join('');
+      document.getElementById('mainsStrengthsList').innerHTML = `<li>Direct introduction addressing the core demand (${words} words).</li><li>Clear point-wise presentation.</li>`;
+      document.getElementById('mainsImprovementsList').innerHTML = `<div>• Add specific Articles, 2nd ARC recommendations, and a compact flowchart diagram.</div>`;
+      document.getElementById('mainsResultBox').classList.remove('hidden');
+    }
+
+    // CBT Practice
+    const sampleUPSCQuestions = [
+      { q: 'Under which Article can a Money Bill be introduced only in the Lok Sabha?', opts: ['Article 108', 'Article 110', 'Article 112', 'Article 123'], ans: 1, exp: 'Article 110 defines Money Bills, introduced only in Lok Sabha.' },
+      { q: 'Which Schedule of the Indian Constitution deals with Anti-Defection?', opts: ['Eighth Schedule', 'Ninth Schedule', 'Tenth Schedule', 'Eleventh Schedule'], ans: 2, exp: 'Tenth Schedule (52nd Amendment Act, 1985).' }
+    ];
+    let activeQuiz = [], cbtIdx = 0, cbtAnswers = [], cbtTimerInt = null, cbtSec = 240;
+
+    function startSampleUPSCQuiz() { launchCBT(sampleUPSCQuestions); }
+    function generateCustomCBT() {
+      const raw = document.getElementById('rawQuestionsInput').value.trim();
+      if (raw) {
+        const lines = raw.split(/\n+/).filter(Boolean);
+        launchCBT(lines.slice(0, 5).map((l, i) => ({ q: `Q${i+1}. ${l}`, opts: ['Option A', 'Option B', 'Option C', 'Option D'], ans: 0, exp: 'Auto-generated CBT item.' })));
+      } else launchCBT(sampleUPSCQuestions);
+    }
+    function handleQuestionPaperUpload(e) {
+      if (e.target.files[0]) document.getElementById('quizTopicInput').value = e.target.files[0].name;
+    }
+    function launchCBT(qs) {
+      activeQuiz = qs; cbtIdx = 0; cbtAnswers = new Array(qs.length).fill(null); cbtSec = qs.length * 120;
+      document.getElementById('testSetupCard').classList.add('hidden');
+      document.getElementById('cbtResultCard').classList.add('hidden');
+      document.getElementById('cbtEngineCard').classList.remove('hidden');
+      clearInterval(cbtTimerInt);
+      cbtTimerInt = setInterval(() => {
+        cbtSec--;
+        document.getElementById('cbtTimer').textContent = `${String(Math.floor(Math.max(0,cbtSec)/60)).padStart(2,'0')}:${String(Math.max(0,cbtSec)%60).padStart(2,'0')}`;
+        if (cbtSec <= 0) finishCBT();
+      }, 1000);
+      renderCBTQ();
+    }
+    function renderCBTQ() {
+      const item = activeQuiz[cbtIdx];
+      document.getElementById('cbtProgressLabel').textContent = `Question ${cbtIdx + 1} of ${activeQuiz.length}`;
+      document.getElementById('cbtQuestionText').textContent = item.q;
+      document.getElementById('cbtOptionsList').innerHTML = item.opts.map((opt, idx) => `
+        <button onclick="cbtAnswers[${cbtIdx}]=${idx};renderCBTQ()" class="w-full text-left p-3 rounded-xl border ${cbtAnswers[cbtIdx]===idx ? 'border-indigo-600 bg-indigo-50 font-bold' : 'border-slate-200'} text-xs">
+          <b>${String.fromCharCode(65+idx)}.</b> ${opt}
+        </button>`).join('');
+      document.getElementById('cbtNextBtn').textContent = cbtIdx === activeQuiz.length - 1 ? 'Submit Test' : 'Save & Next';
+    }
+    function prevCBTQ() { if (cbtIdx > 0) { cbtIdx--; renderCBTQ(); } }
+    function nextCBTQ() { if (cbtIdx < activeQuiz.length - 1) { cbtIdx++; renderCBTQ(); } else finishCBT(); }
+    function finishCBT() {
+      clearInterval(cbtTimerInt);
+      let correct = 0, wrong = 0;
+      activeQuiz.forEach((q, i) => { if (cbtAnswers[i] === q.ans) correct++; else if (cbtAnswers[i] !== null) wrong++; });
+      state.testsTaken++;
+      saveState();
+      refreshStats();
+      document.getElementById('cbtEngineCard').classList.add('hidden');
+      document.getElementById('cbtResultCard').classList.remove('hidden');
+      document.getElementById('cbtScoreSummary').textContent = `Net Score: ${(correct*2 - wrong*0.66).toFixed(2)} | Correct: ${correct} | Wrong: ${wrong}`;
+      document.getElementById('cbtReviewList').innerHTML = activeQuiz.map((q, i) => `<div class="p-2.5 rounded-xl border border-slate-200"><b>Q${i+1}:</b> ${q.opts[q.ans]} — ${q.exp}</div>`).join('');
+    }
+    function resetCBT() {
+      document.getElementById('cbtResultCard').classList.add('hidden');
+      document.getElementById('testSetupCard').classList.remove('hidden');
+    }
+
+    // Profile Credentials
+    function saveProfileSecurity() {
+      currentUser.name = document.getElementById('profName').value.trim() || currentUser.name;
+      currentUser.bio = document.getElementById('profBio').value.trim() || currentUser.bio;
+      currentUser.id = document.getElementById('profId').value.trim() || currentUser.id;
+      currentUser.pass = document.getElementById('profPass').value.trim() || currentUser.pass;
+      state.lastBioUserId = currentUser.id;
+      document.getElementById('activeUserLabel').textContent = currentUser.name;
+      logAudit(`Updated account credentials for ${currentUser.name}.`);
+      saveState();
+      alert('Account & Login Credentials saved!');
+    }
+
+    // Gemini Modal
+    function openGeminiModal() {
+      document.getElementById('geminiApiKeyInput').value = state.geminiKey || '';
+      document.getElementById('geminiModal').classList.remove('hidden');
+    }
+    function closeGeminiModal() { document.getElementById('geminiModal').classList.add('hidden'); }
+    function saveGeminiKey() {
+      state.geminiKey = document.getElementById('geminiApiKeyInput').value.trim();
+      saveState();
+      alert('Gemini API Key saved!');
+    }
+    async function askGeminiQuick() {
+      const q = document.getElementById('geminiHelpPrompt').value.trim();
+      if (!q) return;
+      const box = document.getElementById('geminiHelpReply');
+      box.classList.remove('hidden');
+      box.textContent = 'Thinking...';
+      if (state.geminiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+          });
+          const data = await res.json();
+          box.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Check API key.';
+          return;
+        } catch (e) {}
+      }
+      box.textContent = `Mentor Note on "${q}": Structure your preparation with constitutional provisions, current data, and a balanced conclusion.`;
+    }
+
+    function refreshStats() {
+      document.getElementById('statExams').textContent = state.forms.length;
+      document.getElementById('statTargetsDone').textContent = state.targets.filter(t => t.done).length;
+      document.getElementById('statMains').textContent = state.mainsChecked;
+      document.getElementById('statUsers').textContent = state.users.length;
+    }
+
+    function refreshAllUI() {
+      document.getElementById('profName').value = currentUser.name;
+      document.getElementById('profBio').value = currentUser.bio || '';
+      document.getElementById('profId').value = currentUser.id;
+      document.getElementById('profPass').value = currentUser.pass;
+      refreshStats();
+      renderTargets();
+      renderSyllabus();
+      renderForms();
+      refreshControlTower();
+    }
+  </script>
+</body>
+</html>
